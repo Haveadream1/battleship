@@ -11,6 +11,9 @@ body {
 
 /* Header */
 header {
+    text-align: center;
+    align-content: center;
+
     background-color: aquamarine;
 }
 
@@ -30,4 +33,10 @@ footer {
 }
 a:-webkit-any-link {
     color: black;
+}
+
+@media only screen and (max-width: 512px) {
+    header {
+        background-color: blueviolet;
+    }
 }
