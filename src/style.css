@@ -21,5 +21,13 @@ main {
 
 /* Footer */
 footer {
+    display: flex;
+    column-gap: 10px;
+    align-items: center;
+    justify-content: center;
+
     background-color: bisque;
+}
+a:-webkit-any-link {
+    color: black;
 }
