@@ -30,14 +30,22 @@ main {
 }
 .main-section {
     width: 450px;
-    height: 250px;
+    height: 220px;
+
     display: grid;
+    padding: 10px;
+    grid-column-gap: 10px;
     grid-template-columns: 1fr 1fr;
 
     background-color: aquamarine;
 }
+.boat-section,
+.alert-section,
 .placement-section {
-
+    width: 220px;
+    height: 220px;
+}
+.placement-section {
     background-color: brown;
 }
 .boat-section {
@@ -51,6 +59,21 @@ main {
     background-color: rgba(98, 240, 240, 0.644);
 }
 
+.alert-section {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: space-evenly;
+
+    background-color: aliceblue;
+}
+.alert-section > button {
+    width: 120px;
+    height: 35px;
+    border: 0;
+
+    background-color: blueviolet;
+}
 
 
 /* Footer */
