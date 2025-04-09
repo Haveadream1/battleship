@@ -14,4 +14,4 @@ The Odin Project:
 
 ## Live Preview
 
-Battleship:
+Battleship: 
