@@ -1,18 +1,16 @@
-import pluginJs from '@eslint/js';
-import { rules } from '@eslint/js/src/configs/eslint-all';
+import { defineConfig } from "eslint-define-config";
+import js from "@eslint/js";
 
-export default [
-    pluginJs.configs.recommended,
+export default defineConfig([
     {
+        files: ["**/*.js"],
+        plugins: {
+            js,
+        },
+        extends: ["js/recommended"],
         rules: {
             "no-unused-vars": "warn",
-            "no-undef": "warn"
+            "no-undef": "warn",
         },
-        extends: [
-            'eslint:recommended',
-            'plugin:import/recommended',
-            'plugin:prettier/recommended'
-        ],
-        plugins: ['import', 'prettier'],
-    }
-]
+    },
+]);
