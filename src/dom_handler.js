@@ -5,10 +5,12 @@ export const createCell = () => {
     const dimension = 100;
 
     for (let i = 0; i < dimension; i++) {
+        const size = 220 / 10;
+
         const cell = document.createElement("section");
         cell.classList.add("cell");
-        cell.style.width = `${100 / dimension}%`;
-        cell.style.height = `${100 / dimension}%`;
+        cell.style.height = size + 'px';
+        cell.style.flexBasis = size + 'px';
         placementSection.appendChild(cell);
     }
 }
