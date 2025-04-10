@@ -1,5 +1,9 @@
+const placeBoat = (e) => {
+    e.target.style.backgroundColor = "red";
+}
+
 export const createCell = () => {
-    console.log("create cell");
+    console.log("Create cell");
     const placementSection = document.querySelector(".placement-section");
 
     const dimension = 100;
@@ -11,6 +15,7 @@ export const createCell = () => {
         cell.classList.add("cell");
         cell.style.height = size + 'px';
         cell.style.flexBasis = size + 'px';
+        cell.addEventListener("mouseover", placeBoat);
         placementSection.appendChild(cell);
     }
 }
