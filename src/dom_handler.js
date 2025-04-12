@@ -2,6 +2,14 @@ const placeBoat = (e) => {
     e.target.style.backgroundColor = "red";
 }
 
+const displayHit = (hit, e) => {
+    if (hit === true) {
+        e.target.style.backgroundColor = "green";
+    } else {
+        e.target.style.backgroundColor = "red";
+    }
+}
+
 export const createCell = () => {
     console.log("Create cell");
     const placementSection = document.querySelector(".placement-section");
