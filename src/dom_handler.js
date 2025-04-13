@@ -1,4 +1,12 @@
+const cleanGrid = () => {
+    const cells = document.querySelectorAll(".cell");
+    cells.forEach(cell => {
+        cell.style.backgroundColor = "white";
+    })
+}
+
 const placeBoat = (e) => {
+    cleanGrid();
     const length = 3; // Pass as an arg
     const cells = document.querySelectorAll(".cell");
 
@@ -15,6 +23,7 @@ const placeBoat = (e) => {
 
     console.log(e.target.dataset.index, indexArray);
 }
+
 
 const displayHit = (hit, e) => {
     if (hit === true) {
