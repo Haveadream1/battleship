@@ -1,5 +1,19 @@
 const placeBoat = (e) => {
-    e.target.style.backgroundColor = "red";
+    const length = 3; // Pass as an arg
+    const cells = document.querySelectorAll(".cell");
+
+    const indexArray = new Array;
+    for (let i = 0; i < length; i++) {
+        indexArray.push(parseInt(e.target.dataset.index) + i);
+    }
+
+    cells.forEach(cell => {
+        if (indexArray.includes(parseInt(cell.dataset.index))) {
+            cell.style.backgroundColor = "red";
+        }
+    })
+
+    console.log(e.target.dataset.index, indexArray);
 }
 
 const displayHit = (hit, e) => {
@@ -21,6 +35,7 @@ export const createCell = () => {
 
         const cell = document.createElement("section");
         cell.classList.add("cell");
+        cell.dataset.index = i; // index to easily target the cell
         cell.style.height = size + 'px';
         cell.style.flexBasis = size + 'px';
         cell.addEventListener("mouseover", placeBoat);
