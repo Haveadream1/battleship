@@ -1,26 +1,56 @@
 const cleanGrid = () => {
     const cells = document.querySelectorAll(".cell");
     cells.forEach(cell => {
-        cell.style.backgroundColor = "white";
+        if (cell.style.backgroundColor !== "green") {
+            cell.style.backgroundColor = "white";
+        }
     })
 }
 
-const placeBoat = (e) => {
+const displayPossiblePosition = (e) => {
+    //TODO: Limit the placement on the border
     cleanGrid();
+
     const length = 3; // Pass as an arg
     const cells = document.querySelectorAll(".cell");
 
     const indexArray = new Array;
     for (let i = 0; i < length; i++) {
+        // Loop over the length to represent each boat
         indexArray.push(parseInt(e.target.dataset.index) + i);
     }
 
     cells.forEach(cell => {
         if (indexArray.includes(parseInt(cell.dataset.index))) {
-            cell.style.backgroundColor = "red";
+            if (cell.style.backgroundColor !== "green") {
+                cell.style.backgroundColor = "red";
+            }
         }
     })
+    console.log(e.target.dataset.index, indexArray);
+}
 
+const placeBoat = (e) => {
+    const length = 3; // Pass as an arg
+    const cells = document.querySelectorAll(".cell");
+
+    const indexArray = new Array;
+    for (let i = 0; i < length; i++) {
+        // Loop over the length to represent each boat
+        indexArray.push(parseInt(e.target.dataset.index) + i);
+    }
+
+    //TODO: Make the grid
+    for (const cell of cells) {
+        if (indexArray.includes(parseInt(cell.dataset.index))) {
+            if (cell.style.backgroundColor !== "green") {
+                cell.style.backgroundColor = "green";
+            } else {
+                console.warn("The boat cannot be placed at this position");
+                break;
+            }
+        }   
+    }
     console.log(e.target.dataset.index, indexArray);
 }
 
@@ -47,7 +77,8 @@ export const createCell = () => {
         cell.dataset.index = i; // index to easily target the cell
         cell.style.height = size + 'px';
         cell.style.flexBasis = size + 'px';
-        cell.addEventListener("mouseover", placeBoat);
+        cell.addEventListener("mouseover", displayPossiblePosition);
+        cell.addEventListener("click", placeBoat);
         placementSection.appendChild(cell);
     }
 }
