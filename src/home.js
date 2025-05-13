@@ -1,27 +1,99 @@
-import * as domHandler from "./dom_handler";
-
-class ship {
-    constructor(length) {
-        this.length = length;
-        this.hits = 0;
-        this.sunk = false;
-    }
-
-    hit() {
-        this.hits += 1;
-    }
-
-    isSunk() {
-        if (this.hits === this.length) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-}
+import GameBoard from "./gameBoard.js";
+// import * as domHandler from "./dom_handler.js";
 
 const home = () => {
-    domHandler.createCell();
-    console.log("create cell");
+    const cleanGrid = () => {
+        //! The grid should only clean the cells not present in the gameboard
+        const cells = document.querySelectorAll(".cell");
+        cells.forEach(cell => {
+            if (cell.style.backgroundColor !== "green") {
+                cell.style.backgroundColor = "white";
+            }
+        })
+    }
+    
+    const displayAvailablePosition = (e) => {
+        //TODO: Limit the placement on the border
+        cleanGrid();
+    
+        const length = 3; // Pass as an arg
+        const cells = document.querySelectorAll(".cell");
+    
+        const indexArray = new Array;
+        for (let i = 0; i < length; i++) {
+            // Loop over the length to represent each ship
+            indexArray.push(parseInt(e.target.dataset.index) + i);
+        }
+    
+        cells.forEach(cell => {
+            if (indexArray.includes(parseInt(cell.dataset.index))) {
+                if (cell.style.backgroundColor !== "green") {
+                    cell.style.backgroundColor = "red";
+                }
+            }
+        })
+        console.log(e.target.dataset.index, indexArray);
+    }
+    
+    const placeBoat = (e) => {
+        const length = 3; // Pass as an arg
+        const cells = document.querySelectorAll(".cell");
+    
+        const indexArray = new Array;
+        for (let i = 0; i < length; i++) {
+            // Loop over the length to represent each boat
+            indexArray.push(parseInt(e.target.dataset.index) + i);
+        }
+    
+        //TODO: Make the grid
+        for (const cell of cells) {
+            if (indexArray.includes(parseInt(cell.dataset.index))) {
+                if (cell.style.backgroundColor !== "green") {
+                    cell.style.backgroundColor = "green";
+                } else {
+                    console.warn("The boat cannot be placed at this position");
+                    break;
+                }
+            }   
+        }
+        console.log(e.target.dataset.index, indexArray);
+    }
+    
+    
+    const displayHit = (hit, e) => {
+        if (hit === true) {
+            e.target.style.backgroundColor = "green";
+        } else {
+            e.target.style.backgroundColor = "red";
+        }
+    }
+    
+    const createCell = () => {
+        console.log("Create cell");
+        const placementSection = document.querySelector(".placement-section");
+    
+        const dimension = 100;
+    
+        for (let i = 0; i < dimension; i++) {
+            const size = 220 / 10;
+    
+            const cell = document.createElement("section");
+            cell.classList.add("cell");
+            cell.dataset.index = i; // index to easily target the cell
+            cell.style.height = size + 'px';
+            cell.style.flexBasis = size + 'px';
+            cell.addEventListener("mouseover", displayAvailablePosition);
+            cell.addEventListener("click", placeBoat);
+            placementSection.appendChild(cell);
+        }
+    }
+    createCell();
+
+    const gameBoard = new GameBoard(10);
+    console.log(gameBoard.board);
+
 };
 export default home;
+
+// Create boat and place it
+// the boat hover + cells on the left

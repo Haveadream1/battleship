@@ -1,84 +1,85 @@
-const cleanGrid = () => {
-    const cells = document.querySelectorAll(".cell");
-    cells.forEach(cell => {
-        if (cell.style.backgroundColor !== "green") {
-            cell.style.backgroundColor = "white";
-        }
-    })
-}
+// const cleanGrid = () => {
+//     //! The grid should only clean the cells not present in the gameboard
+//     const cells = document.querySelectorAll(".cell");
+//     cells.forEach(cell => {
+//         if (cell.style.backgroundColor !== "green") {
+//             cell.style.backgroundColor = "white";
+//         }
+//     })
+// }
 
-const displayPossiblePosition = (e) => {
-    //TODO: Limit the placement on the border
-    cleanGrid();
+// const displayAvailablePosition = (e) => {
+//     //TODO: Limit the placement on the border
+//     cleanGrid();
 
-    const length = 3; // Pass as an arg
-    const cells = document.querySelectorAll(".cell");
+//     const length = 3; // Pass as an arg
+//     const cells = document.querySelectorAll(".cell");
 
-    const indexArray = new Array;
-    for (let i = 0; i < length; i++) {
-        // Loop over the length to represent each boat
-        indexArray.push(parseInt(e.target.dataset.index) + i);
-    }
+//     const indexArray = new Array;
+//     for (let i = 0; i < length; i++) {
+//         // Loop over the length to represent each ship
+//         indexArray.push(parseInt(e.target.dataset.index) + i);
+//     }
 
-    cells.forEach(cell => {
-        if (indexArray.includes(parseInt(cell.dataset.index))) {
-            if (cell.style.backgroundColor !== "green") {
-                cell.style.backgroundColor = "red";
-            }
-        }
-    })
-    console.log(e.target.dataset.index, indexArray);
-}
+//     cells.forEach(cell => {
+//         if (indexArray.includes(parseInt(cell.dataset.index))) {
+//             if (cell.style.backgroundColor !== "green") {
+//                 cell.style.backgroundColor = "red";
+//             }
+//         }
+//     })
+//     console.log(e.target.dataset.index, indexArray);
+// }
 
-const placeBoat = (e) => {
-    const length = 3; // Pass as an arg
-    const cells = document.querySelectorAll(".cell");
+// const placeBoat = (e) => {
+//     const length = 3; // Pass as an arg
+//     const cells = document.querySelectorAll(".cell");
 
-    const indexArray = new Array;
-    for (let i = 0; i < length; i++) {
-        // Loop over the length to represent each boat
-        indexArray.push(parseInt(e.target.dataset.index) + i);
-    }
+//     const indexArray = new Array;
+//     for (let i = 0; i < length; i++) {
+//         // Loop over the length to represent each boat
+//         indexArray.push(parseInt(e.target.dataset.index) + i);
+//     }
 
-    //TODO: Make the grid
-    for (const cell of cells) {
-        if (indexArray.includes(parseInt(cell.dataset.index))) {
-            if (cell.style.backgroundColor !== "green") {
-                cell.style.backgroundColor = "green";
-            } else {
-                console.warn("The boat cannot be placed at this position");
-                break;
-            }
-        }   
-    }
-    console.log(e.target.dataset.index, indexArray);
-}
+//     //TODO: Make the grid
+//     for (const cell of cells) {
+//         if (indexArray.includes(parseInt(cell.dataset.index))) {
+//             if (cell.style.backgroundColor !== "green") {
+//                 cell.style.backgroundColor = "green";
+//             } else {
+//                 console.warn("The boat cannot be placed at this position");
+//                 break;
+//             }
+//         }   
+//     }
+//     console.log(e.target.dataset.index, indexArray);
+// }
 
 
-const displayHit = (hit, e) => {
-    if (hit === true) {
-        e.target.style.backgroundColor = "green";
-    } else {
-        e.target.style.backgroundColor = "red";
-    }
-}
+// const displayHit = (hit, e) => {
+//     if (hit === true) {
+//         e.target.style.backgroundColor = "green";
+//     } else {
+//         e.target.style.backgroundColor = "red";
+//     }
+// }
 
-export const createCell = () => {
-    console.log("Create cell");
-    const placementSection = document.querySelector(".placement-section");
+// export const createCell = () => {
+//     console.log("Create cell");
+//     const placementSection = document.querySelector(".placement-section");
 
-    const dimension = 100;
+//     const dimension = 100;
 
-    for (let i = 0; i < dimension; i++) {
-        const size = 220 / 10;
+//     for (let i = 0; i < dimension; i++) {
+//         const size = 220 / 10;
 
-        const cell = document.createElement("section");
-        cell.classList.add("cell");
-        cell.dataset.index = i; // index to easily target the cell
-        cell.style.height = size + 'px';
-        cell.style.flexBasis = size + 'px';
-        cell.addEventListener("mouseover", displayPossiblePosition);
-        cell.addEventListener("click", placeBoat);
-        placementSection.appendChild(cell);
-    }
-}
+//         const cell = document.createElement("section");
+//         cell.classList.add("cell");
+//         cell.dataset.index = i; // index to easily target the cell
+//         cell.style.height = size + 'px';
+//         cell.style.flexBasis = size + 'px';
+//         cell.addEventListener("mouseover", displayAvailablePosition);
+//         cell.addEventListener("click", placeBoat);
+//         placementSection.appendChild(cell);
+//     }
+// }
