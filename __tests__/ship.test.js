@@ -8,7 +8,7 @@ test("Get the ship legnth to be 2", () => {
 })
 
 test("Get number of hit to be one", () => {
-    const ship = new Ship(3); // ship of 3 length
+    const ship = new Ship(3); // ship of length 3
     ship.hit();
     expect(ship.hits).toBe(1);
 })
