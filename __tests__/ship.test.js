@@ -1,4 +1,4 @@
-// Write a test and make it pass
+// TTD development, write a test first and make it pass
 
 import { Ship } from "../src/ship.js";
 
