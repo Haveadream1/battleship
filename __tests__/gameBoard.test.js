@@ -33,3 +33,22 @@ test("Get the missing hit when attacking the ship at position 2", () => {
     gameBoard.receiveAttack(5, ship);
     expect(gameBoard.board[5]).toBe("M")
 })
+
+test("Get false when a ship is still not hit", () => {
+    const gameBoard = new GameBoard(4);
+    const ship = new Ship(2);
+
+    gameBoard.placeShip(parseInt(ship.length), 2);
+    expect(gameBoard.reportEndGame()).toBe(false);
+})
+
+test("Get true when all ships are sunk", () => {
+    const gameBoard = new GameBoard(4);
+    const ship = new Ship(2);
+
+    gameBoard.placeShip(parseInt(ship.length), 2);
+    gameBoard.receiveAttack(2, ship);
+    gameBoard.receiveAttack(3, ship);
+
+    expect(gameBoard.reportEndGame()).toBe(true);
+})
