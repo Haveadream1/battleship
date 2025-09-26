@@ -31,4 +31,17 @@ export default class GameBoard {
 
     // display if all ships have been sunk or not
 
+    // if there is no longer int inside the array 
+    // then all ships have sunk
+
+    reportEndGame() {
+        let shipPossibleLength = ["2","3","4","5"];
+        for (let i = 0; i < this.board.length; i++) {
+            // check if there is a ship not yet hit
+            if (shipPossibleLength.includes(this.board[i])) { 
+                return false
+            }
+        }
+        return true
+    }
 }
