@@ -1,5 +1,3 @@
-import { Ship } from "./ship";
-
 export default class GameBoard {
     constructor(size) {
         this.board = new Array(size*size).fill("0");
@@ -28,11 +26,6 @@ export default class GameBoard {
         }
         return this.board;
     }
-
-    // display if all ships have been sunk or not
-
-    // if there is no longer int inside the array 
-    // then all ships have sunk
 
     reportEndGame() {
         let shipPossibleLength = ["2","3","4","5"];
