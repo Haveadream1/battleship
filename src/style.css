@@ -1,9 +1,14 @@
-/* :root {
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-} */
+:root {
+    --main-background: rosybrown;
+}
 
 body {
-    margin: 0;
     height: 100vh;
     display: grid;
     grid-template-rows: 1fr 3fr 1fr;
@@ -26,12 +31,9 @@ main {
     align-items: center;
     justify-content: center;
 
-    background-color: rosybrown;
+    background-color: var(--main-background);
 }
 .main-section {
-    width: 450px;
-    height: 220px;
-
     display: grid;
     padding: 10px;
     grid-column-gap: 10px;
