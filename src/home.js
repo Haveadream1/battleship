@@ -95,5 +95,17 @@ const home = () => {
 };
 export default home;
 
-// Create boat and place it
-// the boat hover + cells on the left
+
+// Propose 2 opposants:
+    // player
+    // computer
+
+// The player place his boats
+// Once the button confirmed is press
+// Generate the computer grid with his boat (hidden)
+// The player and computer will take turn to hit a cell
+    // Cell contains a ship -> Hit
+    // Cell doesn't contain anything -> Miss
+    // Mark already selected cell with H || M
+// The game finished when either player or computer get all of their ships sunk
+// Congratulate winner -> propose new game
