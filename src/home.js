@@ -9,7 +9,7 @@ const home = () => {
     let localPlayer = new Player("Player1", "Player", gameBoardPlayer.board);
 
     let gameBoardComputer = new GameBoard(10);
-    let computer = new Player("Computer", "Computer", gameBoardComputer.board);
+    let computer = new Player("Computer", "Computer", gameBoardComputer);
     
     const insertShipToArr = () => {
         const shipLengthArr = [5,4,3,3,2];
@@ -28,19 +28,17 @@ const home = () => {
 
     // Init 
     const placeComputerShips = (gameBoard) => {
-        let availablePositions = {}  
-        let max = 94;
+        let max = 94; // to avoid overflow
         let min = 1;
 
         const shipsArr = insertShipToArr()
         for (const ship of shipsArr) {
             let startingPoint = Math.floor(Math.random() * (max - min) + min);
-            console.log(startingPoint)
             gameBoard.placeShip(ship.length, startingPoint)
         }
         console.log(gameBoard.board)
     }
-    placeComputerShips(gameBoardComputer);
+    placeComputerShips(computer.gameBoard);
 
     //
     // const cleanGrid = () => {
