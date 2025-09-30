@@ -8,11 +8,15 @@ export default class GameBoard {
             // start the inner loop to represent the ship by length
             if (startingPoint === i) {
                 for (let j = 0; j < shipLength; j++) {
-                    this.board[i + j] = String(shipLength);
+                    if (this.board[i + j] !== "0") { // Check if the cell is free
+                        return false   
+                    } else {
+                        this.board[i + j] = String(shipLength);
+                    }
                 }
             }
         }
-        return this.board;
+        return true
     }
 
     receiveAttack(position, ship) { // as we use an array the coordinate is a single int -> index
