@@ -1,7 +1,7 @@
 export default class Player {
-    constructor(name, type, board) {
+    constructor(name, type, gameBoard) {
         this.name = name;
         this.type = type;
-        this.board = board; // each player contains their own
+        this.gameBoard = gameBoard; // each player contains their own
     }
 }
