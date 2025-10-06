@@ -42,7 +42,6 @@ main {
     background-color: aquamarine;
 }
 .boat-section,
-.alert-section,
 .placement-section {
     width: 220px;
     height: 220px;
@@ -70,7 +69,10 @@ main {
 }
 
 /* Alert section */
-.alert-section {
+#alert-section {
+    width: 220px;
+    height: 220px;
+    position: absolute;
     display: flex;
     align-items: center;
     flex-direction: column;
@@ -78,7 +80,7 @@ main {
 
     background-color: aliceblue;
 }
-.alert-section > button {
+#alert-section > button {
     width: 120px;
     height: 35px;
     border: 0;
