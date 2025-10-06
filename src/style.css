@@ -84,7 +84,30 @@ main {
     width: 120px;
     height: 35px;
     border: 0;
+    background-color: blueviolet;
+}
 
+/* Opposant choice section */
+#opposant-choice-section {
+    width: 450px;
+    height: 220px;
+    position: absolute;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: space-evenly;
+
+    background-color: aliceblue;
+}
+#button-section {
+    display: flex;
+    width: 300px;
+    justify-content: space-around;
+}
+#button-section > button {
+    width: 120px;
+    height: 35px;
+    border: 0;
     background-color: blueviolet;
 }
 
