@@ -1,3 +1,31 @@
+// const createOpposantChoiceEL = () => {
+//     const body = document.querySelector("body");
+//     const backgroundFocus = document.createElement("span");
+//     body.appendChild(backgroundFocus)
+//     backgroundFocus.setAttribute("id", "background-focus")
+// }
+// createOpposantChoiceEL()
+
+export const createAlertEl = () => {
+    const main = document.querySelector("main");
+    const alertSection = document.createElement("section");
+    alertSection.setAttribute("id", "alert-section");
+    main.appendChild(alertSection);
+
+    const textAlert = document.createElement("p");
+    textAlert.textContent = "Congratulations";
+    alertSection.appendChild(textAlert);
+
+    const buttonAlert = document.createElement("button");
+    buttonAlert.textContent = "Play again";
+    buttonAlert.type = "button";
+    alertSection.appendChild(buttonAlert);
+
+    console.log("Alert created")
+}
+// player choice h220 w 450, alert h/w 220
+
+
 // const cleanGrid = () => {
 //     //! The grid should only clean the cells not present in the gameboard
 //     const cells = document.querySelectorAll(".cell");
