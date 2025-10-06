@@ -1,10 +1,29 @@
-// const createOpposantChoiceEL = () => {
-//     const body = document.querySelector("body");
-//     const backgroundFocus = document.createElement("span");
-//     body.appendChild(backgroundFocus)
-//     backgroundFocus.setAttribute("id", "background-focus")
-// }
-// createOpposantChoiceEL()
+export const createOpposantChoiceEl = () => {
+    const main = document.querySelector("main");
+    const choiceSection = document.createElement("section");
+    choiceSection.setAttribute("id", "opposant-choice-section");
+    main.appendChild(choiceSection);
+
+    const textAlert = document.createElement("p");
+    textAlert.textContent = "Choose an opposant";
+    choiceSection.appendChild(textAlert);
+
+    const btnSection = document.createElement("section");
+    btnSection.setAttribute("id", "button-section")
+    choiceSection.appendChild(btnSection);
+
+    const player1Btn = document.createElement("button");
+    player1Btn.textContent = "Player 1";
+    player1Btn.type = "button";
+    btnSection.appendChild(player1Btn);
+
+    const computerBtn = document.createElement("button");
+    computerBtn.textContent = "Computer";
+    computerBtn.type = "button";
+    btnSection.appendChild(computerBtn);
+
+    console.log("Opposant choice el created");
+}
 
 export const createAlertEl = () => {
     const main = document.querySelector("main");
@@ -21,7 +40,7 @@ export const createAlertEl = () => {
     buttonAlert.type = "button";
     alertSection.appendChild(buttonAlert);
 
-    console.log("Alert created")
+    console.log("Alert created");
 }
 // player choice h220 w 450, alert h/w 220
 
