@@ -59,10 +59,22 @@ const home = () => {
         }
         return invalidStartingPointArr;
     }
-    
+
+    // Func so we can call after game reset
+    let shipArr;
+    const initShipArr = () => {
+        shipArr = insertShipToArr();
+        return shipArr;
+    }
+    initShipArr();
+
+    // !! Issue with shipLenght for validation
     let invalidStartingPointArr = null;
-    const displayAvailablePosition = (e, shipLength, area) => {
+    const displayAvailablePosition = (e, area, gameBoard) => {
         cleanGrid();
+
+        let shipLength = shipArr[0].length;
+        console.log(shipLength)
     
         const indexArr = new Array;
         const cells = document.querySelectorAll(".cell");
@@ -99,7 +111,7 @@ const home = () => {
 
         let bool = false;
         let parsedIndex = parseInt(e.target.dataset.index);
-    
+
         // Represent the ship legnth in the array of index
         for (let i = 0; i < shipLength; i++) {
             indexArray.push(parsedIndex + i);
@@ -111,7 +123,6 @@ const home = () => {
                 if (cell.style.backgroundColor !== "green" && cell.style.backgroundColor !== "white" ) {
                     cell.style.backgroundColor = "green";
 
-                    gameBoard.placeShip(shipLength, parsedIndex);
                     bool = true;
                 } else {
                     console.warn("The boat cannot be placed at this position");
@@ -120,14 +131,21 @@ const home = () => {
                 }   
             }   
         }
+
+        if (bool) {
+            gameBoard.placeShip(shipLength, parsedIndex);
+            shipArr.shift();
+        }
         return bool;
     }
 
     let placedShips = 0;
-
-    const handleClickEvent = (e, shipLength, gameBoard) => {
+    const handleClickEvent = (e, gameBoard) => {
         let shipsArr = insertShipToArr();
         let numOfShips = shipsArr.length;
+
+        let shipLength = shipArr[0].length;
+        console.log(shipLength);
 
         let isShipPlaced = displayShipFixedPosition(e, shipLength, gameBoard);
         console.log(isShipPlaced);
@@ -146,10 +164,9 @@ const home = () => {
 
     // TODO: switch to a drop
     const placePlayerShips = (placementSection, area, gameBoard) => {
-        let shipLength = 4; // !! use insertShipToArr
 
-        let overHandler = (e) => displayAvailablePosition(e, shipLength, area);
-        let clickHandler = (e) => handleClickEvent(e, shipLength, gameBoard);
+        let overHandler = (e) => displayAvailablePosition(e, area, gameBoard);
+        let clickHandler = (e) => handleClickEvent(e, gameBoard);
 
         placementSection.addEventListener("mouseover", overHandler);
         placementSection.addEventListener("click", clickHandler);
