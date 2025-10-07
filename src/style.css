@@ -41,7 +41,7 @@ main {
 
     background-color: aquamarine;
 }
-#boat-section,
+#ships-section,
 #placement-section {
     width: 220px;
     height: 220px;
@@ -52,14 +52,14 @@ main {
 
     background-color: brown;
 }
-#boat-section {
+#ships-section {
     display: grid;
     grid-row-gap: 10px;
     grid-template-rows: repeat(5, 1fr);
     
     background-color: rgb(150, 209, 209);
 }
-#boat-section > * {
+#ships-section > * {
     background-color: rgba(98, 240, 240, 0.644);
 }
 
