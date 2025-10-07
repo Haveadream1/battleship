@@ -33,7 +33,7 @@ main {
 
     background-color: var(--main-background);
 }
-.main-section {
+#main-section {
     display: grid;
     padding: 10px;
     grid-column-gap: 10px;
@@ -41,25 +41,25 @@ main {
 
     background-color: aquamarine;
 }
-.boat-section,
-.placement-section {
+#boat-section,
+#placement-section {
     width: 220px;
     height: 220px;
 }
-.placement-section {
+#placement-section {
     display: flex;
     flex-wrap: wrap;
 
     background-color: brown;
 }
-.boat-section {
+#boat-section {
     display: grid;
     grid-row-gap: 10px;
     grid-template-rows: repeat(5, 1fr);
     
     background-color: rgb(150, 209, 209);
 }
-.boat-section > * {
+#boat-section > * {
     background-color: rgba(98, 240, 240, 0.644);
 }
 
@@ -87,11 +87,13 @@ main {
     background-color: blueviolet;
 }
 
-/* Opposant choice section */
-#opposant-choice-section {
+/* Opposant choice section */ /* !! To move after*/
+#opponent-choice-section {
     width: 450px;
     height: 220px;
     position: absolute;
+
+    visibility: visible;
     display: flex;
     align-items: center;
     flex-direction: column;
