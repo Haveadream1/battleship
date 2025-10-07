@@ -6,7 +6,7 @@ import * as domHandler from "./dom_handler.js";
 const home = () => {
     const insertShipToArr = () => {
         const shipLengthArr = [5,4,3,3,2];
-        const shipNameArr = ["Carrier", "Battleship", "Cruiser", "Submarine", "Cruiser", "Submarine", "Destroyer"];
+        const shipNameArr = ["Carrier", "Battleship", "Cruiser", "Submarine", "Destroyer"];
         let shipsArr = [];
 
         for (let i = 0; i < shipLengthArr.length; i++) {
@@ -19,6 +19,91 @@ const home = () => {
         return shipsArr
     }
 
+    // Place player ships
+    const cleanGrid = () => {
+        //! The grid should only clean the cells not present in the gameboard
+        const cells = document.querySelectorAll(".cell");
+        cells.forEach(cell => {
+            if (cell.style.backgroundColor !== "green") {
+                cell.style.backgroundColor = "white";
+            }
+        })
+    }
+
+    const checkStartingPoint = (shipLength, area) => {
+        // Depending on the ship length, select the starting index of invalid columns
+        let multipleArr
+        switch (shipLength) {
+            case 2:
+                multipleArr = [9];
+                break
+            case 3:
+                multipleArr = [8, 9];
+                break
+            case 4:
+                multipleArr = [7, 8, 9];
+                break
+            case 5:
+                multipleArr = [6, 7, 8, 9];
+                break
+            default :
+                console.warn("Invalid ship length: ", shipLength)
+        }
+
+        // Loop through all cells of the same column
+        let invalidStartingPointArr = [];
+        for (const point of multipleArr) {
+            for (let i = point; i < area; i+=10) {
+                invalidStartingPointArr.push(i);
+            }
+        }
+        return invalidStartingPointArr;
+    }
+    
+    let invalidStartingPointArr = null;
+    const displayAvailablePosition = (e, shipLength, area) => {
+        cleanGrid();
+    
+        const indexArr = new Array;
+        const cells = document.querySelectorAll(".cell");
+
+        if (!invalidStartingPointArr) {
+            invalidStartingPointArr ||= checkStartingPoint(shipLength, area) // avoid recalling funct, store result
+            console.log(invalidStartingPointArr)
+        }
+
+        // Loop to pass the length of the ship, starting at the target
+        let parsedIndex = parseInt(e.target.dataset.index)
+        for (let i = 0; i < shipLength; i++) {
+            if (invalidStartingPointArr.includes(parsedIndex)) {
+                indexArr.push("I"); // Invalid cell
+            } else {
+                indexArr.push(parsedIndex + i);
+            }
+        }
+    
+        // Visualize the ships
+        cells.forEach(cell => {
+            if (indexArr.includes(parseInt(cell.dataset.index))) {
+                if (cell.style.backgroundColor !== "green") {
+                    cell.style.backgroundColor = "orange";
+                }
+            }
+        })
+        console.log(indexArr);
+    }
+
+    const placePlayerShips = (placementSection, area) => {
+        for (const cell of placementSection.children) {
+            cell.addEventListener("mouseover", (e) => {
+                displayAvailablePosition(e, 2, area)
+            });
+            // cell.addEventListener("click", placeBoat);
+        }
+    }
+
+    // ?? Make a check starting point with function ?
+    // Place computer ships
     const placeComputerShips = (gameBoard) => {
         let max = gameBoard.board.length - 6; // to avoid overflow
         let min = 1;
@@ -42,6 +127,7 @@ const home = () => {
     }
 
     // !! Create a function like initPlayerClass to handle button
+    // Handle oppent choice
     const createdOpponentChoice = domHandler.createOpponentChoiceEl();
 
     createdOpponentChoice.player1Btn.addEventListener("click", () => {
@@ -56,41 +142,15 @@ const home = () => {
         let computer = initPlayerClass("Computer", "Computer", 10);
 
         placeComputerShips(computer.obj.gameBoard);
-    })
 
-    
-    // const cleanGrid = () => {
-    //     //! The grid should only clean the cells not present in the gameboard
-    //     const cells = document.querySelectorAll(".cell");
-    //     cells.forEach(cell => {
-    //         if (cell.style.backgroundColor !== "green") {
-    //             cell.style.backgroundColor = "white";
-    //         }
-    //     })
-    // }
-    
-    // const displayAvailablePosition = (e) => {
-    //     //TODO: Limit the placement on the border
-    //     cleanGrid();
-    
-    //     const length = 3; // Pass as an arg
-    //     const cells = document.querySelectorAll(".cell");
-    
-    //     const indexArray = new Array;
-    //     for (let i = 0; i < length; i++) {
-    //         // Loop over the length to represent each ship
-    //         indexArray.push(parseInt(e.target.dataset.index) + i);
-    //     }
-    
-    //     cells.forEach(cell => {
-    //         if (indexArray.includes(parseInt(cell.dataset.index))) {
-    //             if (cell.style.backgroundColor !== "green") {
-    //                 cell.style.backgroundColor = "red";
-    //             }
-    //         }
-    //     })
-    //     console.log(e.target.dataset.index, indexArray);
-    // }
+        const placementSection = domHandler.createCellEl(player1.obj.gameBoard.board.length, 10);
+        placePlayerShips(placementSection, player1.obj.gameBoard.board.length)
+    })
+    // Listen to button
+        // Init player Class
+        // Place computer ships
+        // Create cells
+        // Place player ships
     
     // // Loop through the array of boats
     // // Once the boat is placed go to next one
@@ -128,25 +188,6 @@ const home = () => {
     //     }
     // }
     
-    // const createCell = (dimension) => {
-    //     console.log("Create cell");
-    //     const placementSection = document.querySelector(".placement-section");
-    
-    //     for (let i = 0; i < dimension; i++) {
-    //         const size = 220 / 10;
-    
-    //         const cell = document.createElement("span");
-    //         cell.classList.add("cell");
-    //         cell.dataset.index = i; // index to easily target the cell
-    //         cell.style.height = size + 'px';
-    //         cell.style.flexBasis = size + 'px';
-    //         cell.addEventListener("mouseover", displayAvailablePosition);
-    //         cell.addEventListener("click", placeBoat);
-    //         placementSection.appendChild(cell); 
-    //     }
-    // }
-    // createCell(localPlayer.gameBoard.board.length);
-
     // console.log(localPlayer);
 
 };
@@ -156,8 +197,9 @@ export default home;
 // Propose 2 opposants:
     // player
     // computer
+// Place computer ships
 
-// The player place his boats
+// The player place his ships
 // Once the button confirmed is press
 // Generate the computer grid with his boat (hidden)
 // The player and computer will take turn to hit a cell
