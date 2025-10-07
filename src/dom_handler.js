@@ -1,11 +1,11 @@
-export const createOpposantChoiceEl = () => {
+export const createOpponentChoiceEl = () => {
     const main = document.querySelector("main");
     const choiceSection = document.createElement("section");
-    choiceSection.setAttribute("id", "opposant-choice-section");
+    choiceSection.setAttribute("id", "opponent-choice-section");
     main.appendChild(choiceSection);
 
     const textAlert = document.createElement("p");
-    textAlert.textContent = "Choose an opposant";
+    textAlert.textContent = "Choose an opponent";
     choiceSection.appendChild(textAlert);
 
     const btnSection = document.createElement("section");
@@ -15,14 +15,22 @@ export const createOpposantChoiceEl = () => {
     const player1Btn = document.createElement("button");
     player1Btn.textContent = "Player 1";
     player1Btn.type = "button";
+    player1Btn.setAttribute("id", "player1-button");
     btnSection.appendChild(player1Btn);
 
     const computerBtn = document.createElement("button");
     computerBtn.textContent = "Computer";
     computerBtn.type = "button";
+    computerBtn.setAttribute("id", "computer-button");
     btnSection.appendChild(computerBtn);
 
-    console.log("Opposant choice el created");
+    console.log("Opponent choice el created");
+
+    return {
+        section : choiceSection,
+        player1Btn : player1Btn,
+        computerBtn : computerBtn,
+    }
 }
 
 export const createAlertEl = () => {
