@@ -32,7 +32,7 @@ export default class GameBoard {
     }
 
     reportEndGame() {
-        let shipPossibleLength = ["2","3","4","5"];
+        let shipPossibleLength = ["2","3","3","4","5"];
         for (let i = 0; i < this.board.length; i++) {
             // check if there is a ship not yet hit
             if (shipPossibleLength.includes(this.board[i])) { 
