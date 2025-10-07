@@ -96,13 +96,14 @@ const home = () => {
     const displayShipFixedPosition = (e, shipLength, gameBoard) => {
         const indexArray = new Array;
         const cells = document.querySelectorAll(".cell");
+
+        let bool = false;
         let parsedIndex = parseInt(e.target.dataset.index);
     
         // Represent the ship legnth in the array of index
         for (let i = 0; i < shipLength; i++) {
             indexArray.push(parsedIndex + i);
         }
-    
 
         for (const cell of cells) {
             if (indexArray.includes(parseInt(cell.dataset.index))) {
@@ -111,26 +112,47 @@ const home = () => {
                     cell.style.backgroundColor = "green";
 
                     gameBoard.placeShip(shipLength, parsedIndex);
-                    console.log(gameBoard.board, parsedIndex);
+                    bool = true;
                 } else {
                     console.warn("The boat cannot be placed at this position");
+                    bool = false;
                     break;
                 }   
             }   
         }
+        return bool;
     }
 
-    // Todo: loop through all ships or get length by a click on
-    const placePlayerShips = (placementSection, area, gameBoard) => {
-        let shipLength = 4;
-        for (const cell of placementSection.children) {
-            cell.addEventListener("mouseover", (e) => {
-                displayAvailablePosition(e, shipLength, area);
-            });
-            cell.addEventListener("click", (e) => {
-                displayShipFixedPosition(e, shipLength, gameBoard);
-            });
+    let placedShips = 0;
+
+    const handleClickEvent = (e, shipLength, gameBoard) => {
+        let shipsArr = insertShipToArr();
+        let numOfShips = shipsArr.length;
+
+        let isShipPlaced = displayShipFixedPosition(e, shipLength, gameBoard);
+        console.log(isShipPlaced);
+        if (isShipPlaced) {
+            placedShips++;
+            if (placedShips === numOfShips) {
+                console.log("STOP, all ships placed");
+                
+                // Replace the element with a copy of himself and remove all events
+                const placementSection = document.getElementById("placement-section");
+                placementSection.replaceWith(placementSection.cloneNode(true));
+            }
+            console.log(placedShips);
         }
+    }
+
+    // TODO: switch to a drop
+    const placePlayerShips = (placementSection, area, gameBoard) => {
+        let shipLength = 4; // !! use insertShipToArr
+
+        let overHandler = (e) => displayAvailablePosition(e, shipLength, area);
+        let clickHandler = (e) => handleClickEvent(e, shipLength, gameBoard);
+
+        placementSection.addEventListener("mouseover", overHandler);
+        placementSection.addEventListener("click", clickHandler);
     }
 
     // ?? Make a check starting point with function ?
@@ -174,7 +196,7 @@ const home = () => {
 
         placeComputerShips(computer.obj.gameBoard);
 
-        const placementSection = domHandler.createCellEl(player1.obj.gameBoard.board.length, 10);
+        let placementSection = domHandler.createCellEl(player1.obj.gameBoard.board.length, 10);
         placePlayerShips(placementSection, player1.obj.gameBoard.board.length, player1.obj.gameBoard);
     })
     // Listen to button
@@ -182,34 +204,7 @@ const home = () => {
         // Place computer ships
         // Create cells
         // Place player ships
-    
-    // // Loop through the array of boats
-    // // Once the boat is placed go to next one
-
-    // const placeBoat = (e) => {
-    //     const length = 3; // Pass as an arg
-    //     const cells = document.querySelectorAll(".cell");
-    
-    //     const indexArray = new Array;
-    //     for (let i = 0; i < length; i++) {
-    //         // Loop over the length to represent each boat
-    //         indexArray.push(parseInt(e.target.dataset.index) + i);
-    //     }
-    
-    //     //TODO: Make the grid
-    //     for (const cell of cells) {
-    //         if (indexArray.includes(parseInt(cell.dataset.index))) {
-    //             if (cell.style.backgroundColor !== "green") {
-    //                 cell.style.backgroundColor = "green";
-    //             } else {
-    //                 console.warn("The boat cannot be placed at this position");
-    //                 break;
-    //             }
-    //         }   
-    //     }
-    //     console.log(e.target.dataset.index, indexArray);
-    // }
-    
+        // Highlight ship from shipSection
     
     // const displayHit = (hit, e) => {
     //     if (hit === true) {
