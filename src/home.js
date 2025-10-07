@@ -14,7 +14,7 @@ const home = () => {
             let length = shipLengthArr[i];
             let ship = new Ship(name, length);
 
-            shipsArr.push(ship)
+            shipsArr.push(ship);
         }
         return shipsArr
     }
@@ -32,7 +32,7 @@ const home = () => {
 
     const checkStartingPoint = (shipLength, area) => {
         // Depending on the ship length, select the starting index of invalid columns
-        let multipleArr
+        let multipleArr;
         switch (shipLength) {
             case 2:
                 multipleArr = [9];
@@ -47,7 +47,7 @@ const home = () => {
                 multipleArr = [6, 7, 8, 9];
                 break
             default :
-                console.warn("Invalid ship length: ", shipLength)
+                console.warn("Invalid ship length: ", shipLength);
         }
 
         // Loop through all cells of the same column
@@ -68,8 +68,8 @@ const home = () => {
         const cells = document.querySelectorAll(".cell");
 
         if (!invalidStartingPointArr) {
-            invalidStartingPointArr ||= checkStartingPoint(shipLength, area) // avoid recalling funct, store result
-            console.log(invalidStartingPointArr)
+            invalidStartingPointArr ||= checkStartingPoint(shipLength, area); // avoid recalling funct, store result
+            console.log(invalidStartingPointArr);
         }
 
         // Loop to pass the length of the ship, starting at the target
@@ -93,12 +93,43 @@ const home = () => {
         console.log(indexArr);
     }
 
-    const placePlayerShips = (placementSection, area) => {
+    const displayShipFixedPosition = (e, shipLength, gameBoard) => {
+        const indexArray = new Array;
+        const cells = document.querySelectorAll(".cell");
+        let parsedIndex = parseInt(e.target.dataset.index);
+    
+        // Represent the ship legnth in the array of index
+        for (let i = 0; i < shipLength; i++) {
+            indexArray.push(parsedIndex + i);
+        }
+    
+
+        for (const cell of cells) {
+            if (indexArray.includes(parseInt(cell.dataset.index))) {
+                // Check if we can place the ship at the cell
+                if (cell.style.backgroundColor !== "green" && cell.style.backgroundColor !== "white" ) {
+                    cell.style.backgroundColor = "green";
+
+                    gameBoard.placeShip(shipLength, parsedIndex);
+                    console.log(gameBoard.board, parsedIndex);
+                } else {
+                    console.warn("The boat cannot be placed at this position");
+                    break;
+                }   
+            }   
+        }
+    }
+
+    // Todo: loop through all ships or get length by a click on
+    const placePlayerShips = (placementSection, area, gameBoard) => {
+        let shipLength = 4;
         for (const cell of placementSection.children) {
             cell.addEventListener("mouseover", (e) => {
-                displayAvailablePosition(e, 2, area)
+                displayAvailablePosition(e, shipLength, area);
             });
-            // cell.addEventListener("click", placeBoat);
+            cell.addEventListener("click", (e) => {
+                displayShipFixedPosition(e, shipLength, gameBoard);
+            });
         }
     }
 
@@ -108,13 +139,13 @@ const home = () => {
         let max = gameBoard.board.length - 6; // to avoid overflow
         let min = 1;
 
-        const shipsArr = insertShipToArr()
+        const shipsArr = insertShipToArr();
         for (const ship of shipsArr) {
             let startingPoint = Math.floor(Math.random() * (max - min) + min);
-            gameBoard.placeShip(ship.length, startingPoint)
-            console.log(ship.length, startingPoint)
+            gameBoard.placeShip(ship.length, startingPoint);
+            console.log(ship.length, startingPoint);
         }
-        console.log(gameBoard.board)
+        console.log(gameBoard.board);
     }
 
     const initPlayerClass = (name, type, boardSize) => {
@@ -144,7 +175,7 @@ const home = () => {
         placeComputerShips(computer.obj.gameBoard);
 
         const placementSection = domHandler.createCellEl(player1.obj.gameBoard.board.length, 10);
-        placePlayerShips(placementSection, player1.obj.gameBoard.board.length)
+        placePlayerShips(placementSection, player1.obj.gameBoard.board.length, player1.obj.gameBoard);
     })
     // Listen to button
         // Init player Class
