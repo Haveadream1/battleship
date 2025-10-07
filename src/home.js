@@ -4,56 +4,59 @@ import { Ship } from "./ship.js";
 import * as domHandler from "./dom_handler.js";
 
 const home = () => {
+    const insertShipToArr = () => {
+        const shipLengthArr = [5,4,3,3,2];
+        const shipNameArr = ["Carrier", "Battleship", "Cruiser", "Submarine", "Cruiser", "Submarine", "Destroyer"];
+        let shipsArr = [];
+
+        for (let i = 0; i < shipLengthArr.length; i++) {
+            let name = shipNameArr[i];
+            let length = shipLengthArr[i];
+            let ship = new Ship(name, length);
+
+            shipsArr.push(ship)
+        }
+        return shipsArr
+    }
+
+    const placeComputerShips = (gameBoard) => {
+        let max = gameBoard.board.length - 6; // to avoid overflow
+        let min = 1;
+
+        const shipsArr = insertShipToArr()
+        for (const ship of shipsArr) {
+            let startingPoint = Math.floor(Math.random() * (max - min) + min);
+            gameBoard.placeShip(ship.length, startingPoint)
+            console.log(ship.length, startingPoint)
+        }
+        console.log(gameBoard.board)
+    }
+
+    const initPlayerClass = (name, type, boardSize) => {
+        let gameBoardObj = new GameBoard(boardSize);
+        let playerObj = new Player(name, type, gameBoardObj);
+
+        return {
+            obj : playerObj
+        }
+    }
+
+    // !! Create a function like initPlayerClass to handle button
     const createdOpponentChoice = domHandler.createOpponentChoiceEl();
 
     createdOpponentChoice.player1Btn.addEventListener("click", () => {
         console.log("Player opponent chosen");
-
         createdOpponentChoice.section.style.visibility = "hidden";
     })
-     createdOpponentChoice.computerBtn.addEventListener("click", () => {
+    createdOpponentChoice.computerBtn.addEventListener("click", () => {
         console.log("Computer opponent chosen");
+        createdOpponentChoice.section.style.visibility = "hidden";
 
-        opponentChoiceEl.style.visibility = "hidden";
-        
-        // player place his boat
+        let player1 = initPlayerClass("Player1", "Player", 10);
+        let computer = initPlayerClass("Computer", "Computer", 10);
+
+        placeComputerShips(computer.obj.gameBoard);
     })
-
-
-    // // Init player and computer
-    // let gameBoardPlayer = new GameBoard(10);
-    // let localPlayer = new Player("Player1", "Player", gameBoardPlayer);
-
-    // let gameBoardComputer = new GameBoard(10);
-    // let computer = new Player("Computer", "Computer", gameBoardComputer);
-    
-    // const insertShipToArr = () => {
-    //     const shipLengthArr = [5,4,3,3,2];
-    //     const shipNameArr = ["Carrier", "Battleship", "Cruiser", "Submarine", "Cruiser", "Submarine", "Destroyer"];
-    //     let shipsArr = [];
-
-    //     for (let i = 0; i < shipLengthArr.length; i++) {
-    //         let name = shipNameArr[i];
-    //         let length = shipLengthArr[i];
-    //         let ship = new Ship(name, length);
-
-    //         shipsArr.push(ship)
-    //     }
-    //     return shipsArr
-    // }
-
-    // const placeComputerShips = (gameBoard) => {
-    //     let max = 94; // to avoid overflow
-    //     let min = 1;
-
-    //     const shipsArr = insertShipToArr()
-    //     for (const ship of shipsArr) {
-    //         let startingPoint = Math.floor(Math.random() * (max - min) + min);
-    //         gameBoard.placeShip(ship.length, startingPoint)
-    //     }
-    //     console.log(gameBoard.board)
-    // }
-    // placeComputerShips(computer.gameBoard);
 
     
     // const cleanGrid = () => {
