@@ -50,7 +50,23 @@ export const createAlertEl = () => {
 
     console.log("Alert created");
 }
-// player choice h220 w 450, alert h/w 220
+
+export const createCellEl = (area, size) => {
+    const placementSection = document.getElementById("placement-section");
+    const sectionWidth = placementSection.offsetWidth; 
+
+    for (let i = 0; i < area; i++) {
+        const cellSize = sectionWidth / size;
+        console.log(size);
+
+        const cell = document.createElement("span");
+        cell.classList.add("cell");
+        cell.dataset.index = i; // index to easily target the cell
+        cell.style.height = cellSize + 'px';
+        cell.style.flexBasis = cellSize + 'px';
+        placementSection.appendChild(cell); 
+    }
+}
 
 
 // const cleanGrid = () => {
