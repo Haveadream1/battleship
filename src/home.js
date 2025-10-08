@@ -4,7 +4,7 @@ import { Ship } from "./ship.js";
 import * as domHandler from "./dom_handler.js";
 
 const home = () => {
-    const insertShipToArr = () => {
+    const initShipArr = () => {
         const shipLengthArr = [5,4,3,3,2];
         const shipNameArr = ["Carrier", "Battleship", "Cruiser", "Submarine", "Destroyer"];
         let shipsArr = [];
@@ -16,12 +16,10 @@ const home = () => {
 
             shipsArr.push(ship);
         }
-        return shipsArr
+        return shipsArr;
     }
 
-    // Place player ships
     const cleanGrid = () => {
-        //! The grid should only clean the cells not present in the gameboard
         const cells = document.querySelectorAll(".cell");
         cells.forEach(cell => {
             if (cell.style.backgroundColor !== "green") {
@@ -30,7 +28,7 @@ const home = () => {
         })
     }
 
-    const checkStartingPoint = (shipLength, area) => {
+    const checkStartingColumn = (shipLength, area) => {
         // Depending on the ship length, select the starting index of invalid columns
         let multipleArr;
         switch (shipLength) {
@@ -60,15 +58,26 @@ const home = () => {
         return invalidStartingPointArr;
     }
 
-    // Func so we can call after game reset
     let shipArr;
-    const initShipArr = () => {
-        shipArr = insertShipToArr();
+    const getShipArr = () => {
+        shipArr = initShipArr();
         return shipArr;
     }
-    initShipArr();
+    getShipArr();
 
-    // !! Issue with shipLenght for validation
+    // Check positions of a ship, whether it's on top of another or not
+    const checkAllShipPositions = (gameBoard, parsedIndex, shipLength) => {
+        let isPositionTaken;
+        for (let i = 0; i < shipLength; i++) {
+            if (gameBoard.board[parsedIndex + i] === "0") {
+                isPositionTaken = true;
+            } else {
+                return false;
+            }
+        }
+        return isPositionTaken;
+    } 
+
     let invalidStartingPointArr = null;
     const displayAvailablePosition = (e, area, gameBoard) => {
         cleanGrid();
@@ -79,21 +88,21 @@ const home = () => {
         const indexArr = new Array;
         const cells = document.querySelectorAll(".cell");
 
-        if (!invalidStartingPointArr) {
-            invalidStartingPointArr ||= checkStartingPoint(shipLength, area); // avoid recalling funct, store result
-            console.log(invalidStartingPointArr);
-        }
+        invalidStartingPointArr = checkStartingColumn(shipLength, area);
 
-        // Loop to pass the length of the ship, starting at the target
         let parsedIndex = parseInt(e.target.dataset.index)
+        let isAllShipPositionValid = checkAllShipPositions(gameBoard, parsedIndex, shipLength);
+        console.log(isAllShipPositionValid);
+
+        // Check starting column and ship position
         for (let i = 0; i < shipLength; i++) {
-            if (invalidStartingPointArr.includes(parsedIndex)) {
-                indexArr.push("I"); // Invalid cell
+            if (invalidStartingPointArr.includes(parsedIndex) || !isAllShipPositionValid) {
+                indexArr.push("I"); // For invalid cell
             } else {
                 indexArr.push(parsedIndex + i);
             }
         }
-    
+
         // Visualize the ships
         cells.forEach(cell => {
             if (indexArr.includes(parseInt(cell.dataset.index))) {
@@ -105,11 +114,11 @@ const home = () => {
         console.log(indexArr);
     }
 
-    const displayShipFixedPosition = (e, shipLength, gameBoard) => {
+    const displayShipPlacedPosition = (e, shipLength, gameBoard) => {
         const indexArray = new Array;
         const cells = document.querySelectorAll(".cell");
 
-        let bool = false;
+        let isCellAvailable = false;
         let parsedIndex = parseInt(e.target.dataset.index);
 
         // Represent the ship legnth in the array of index
@@ -123,31 +132,31 @@ const home = () => {
                 if (cell.style.backgroundColor !== "green" && cell.style.backgroundColor !== "white" ) {
                     cell.style.backgroundColor = "green";
 
-                    bool = true;
+                    isCellAvailable = true;
                 } else {
                     console.warn("The boat cannot be placed at this position");
-                    bool = false;
+                    isCellAvailable = false;
                     break;
                 }   
             }   
         }
 
-        if (bool) {
+        if (isCellAvailable) {
             gameBoard.placeShip(shipLength, parsedIndex);
             shipArr.shift();
         }
-        return bool;
+        return isCellAvailable;
     }
 
     let placedShips = 0;
     const handleClickEvent = (e, gameBoard) => {
-        let shipsArr = insertShipToArr();
+        let shipsArr = initShipArr();
         let numOfShips = shipsArr.length;
 
         let shipLength = shipArr[0].length;
         console.log(shipLength);
 
-        let isShipPlaced = displayShipFixedPosition(e, shipLength, gameBoard);
+        let isShipPlaced = displayShipPlacedPosition(e, shipLength, gameBoard);
         console.log(isShipPlaced);
         if (isShipPlaced) {
             placedShips++;
@@ -178,7 +187,7 @@ const home = () => {
         let max = gameBoard.board.length - 6; // to avoid overflow
         let min = 1;
 
-        const shipsArr = insertShipToArr();
+        const shipsArr = initShipArr();
         for (const ship of shipsArr) {
             let startingPoint = Math.floor(Math.random() * (max - min) + min);
             gameBoard.placeShip(ship.length, startingPoint);
