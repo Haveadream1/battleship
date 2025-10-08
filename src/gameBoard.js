@@ -20,8 +20,9 @@ export default class GameBoard {
     }
 
     receiveAttack(position, ship) { // as we use an array the coordinate is a single int -> index
-        if (this.board[position] !== "0") {
+        if (this.board[position] !== "0") { 
             ship.hit();
+
             this.board[position] = "H";
             console.log("Hitting shot !");
         } else {
