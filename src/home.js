@@ -147,16 +147,98 @@ const home = () => {
         }
         return isCellAvailable;
     }
+    
+    // Return the ship corresponding to the value in the board
+    const getShip = (boardPosition, ships) => {
+        console.log(boardPosition)
+        switch (boardPosition) {
+            case "5":
+                return ships[0];             
+            case "4":
+                return ships[1];               
+            case "3":
+                return ships[2];
+            // case "3":
+            //     index = 3;
+            //     break;
+            case "2":
+                return ships[4];
+            default:
+                console.warn("Error: Case not handled");
+        }
+    }
+
+    // Make sure computer never choose the same index
+    let computerRandomIndexArr = [];
+    const getRandomIndex = (max, min) => {
+        let randomPosition = Math.floor(Math.random() * (max - min) + min);
+        if (!computerRandomIndexArr.includes(randomPosition)) {
+            computerRandomIndexArr.push(randomPosition);
+            console.log(randomPosition);
+
+            return randomPosition;
+        } else {
+            getRandomIndex(max, min);
+        }
+    }
+
+    // TODO: differentiate cruise from sub
+
+    // Computer attack player1
+    const attackPlayer = (player1) => {
+        let player1GameBoard = player1.obj.gameBoard;
+
+        let max = 100;
+        let min = 0;
+        let randomPosition = getRandomIndex(max, min);
+        console.log(computerRandomIndexArr.sort());
+
+        let ship;
+        let ships = player1.obj.ships;
+        let possibleLength = ["5","4","3","2"];
+
+        // Retrieve ship from the cell touched
+        if (possibleLength.includes(player1GameBoard.board[randomPosition])) {
+            ship = getShip(player1GameBoard.board[randomPosition], ships);
+        }
+
+        player1GameBoard.receiveAttack(randomPosition, ship);
+        console.log(player1);
+    }
+
+    const mainAttackHandler = (player1, computer) => {
+        let player1GameBoard = player1.obj.gameBoard;
+        let computerGameBoard = computer.obj.gameBoard;
+
+        console.log(player1GameBoard.board, " \n", computerGameBoard.board);
+
+        attackPlayer(player1);
+        attackPlayer(player1);
+        attackPlayer(player1);
+        attackPlayer(player1);
+        attackPlayer(player1);
+        attackPlayer(player1);
+        attackPlayer(player1);
+        attackPlayer(player1);
+        attackPlayer(player1);
+        attackPlayer(player1);
+        // While player || computer have all their ships alive
+        // Computer attack on a random cell
+        // Player click on a a random cell
+            // eventListener limited to once
+    }
 
     let placedShips = 0;
-    const handleClickEvent = (e, gameBoard) => {
+    const handleClickEvent = (e, player1, computer) => {
+        let player1GameBoard = player1.obj.gameBoard;
+
         let shipsArr = initShipArr();
         let numOfShips = shipsArr.length;
 
         let shipLength = shipArr[0].length;
         console.log(shipLength);
 
-        let isShipPlaced = displayShipPlacedPosition(e, shipLength, gameBoard);
+        let isShipPlaced = displayShipPlacedPosition(e, shipLength, player1GameBoard);
         console.log(isShipPlaced);
         if (isShipPlaced) {
             placedShips++;
@@ -166,16 +248,20 @@ const home = () => {
                 // Replace the element with a copy of himself and remove all events
                 const placementSection = document.getElementById("placement-section");
                 placementSection.replaceWith(placementSection.cloneNode(true));
+
+                mainAttackHandler(player1, computer);
             }
             console.log(placedShips);
         }
     }
 
     // TODO: switch to a drop
-    const placePlayerShips = (placementSection, area, gameBoard) => {
+    const placePlayerShips = (placementSection, player1, computer) => {
+        let area =  player1.obj.gameBoard.board.length;
+        let player1GameBoard = player1.obj.gameBoard
 
-        let overHandler = (e) => displayAvailablePosition(e, area, gameBoard);
-        let clickHandler = (e) => handleClickEvent(e, gameBoard);
+        let overHandler = (e) => displayAvailablePosition(e, area, player1GameBoard);
+        let clickHandler = (e) => handleClickEvent(e, player1, computer);
 
         placementSection.addEventListener("mouseover", overHandler);
         placementSection.addEventListener("click", clickHandler);
@@ -198,7 +284,8 @@ const home = () => {
 
     const initPlayerClass = (name, type, boardSize) => {
         let gameBoardObj = new GameBoard(boardSize);
-        let playerObj = new Player(name, type, gameBoardObj);
+        let ships = initShipArr();
+        let playerObj = new Player(name, type, gameBoardObj, ships);
 
         return {
             obj : playerObj
@@ -223,7 +310,7 @@ const home = () => {
         placeComputerShips(computer.obj.gameBoard);
 
         let placementSection = domHandler.createCellEl(player1.obj.gameBoard.board.length, 10);
-        placePlayerShips(placementSection, player1.obj.gameBoard.board.length, player1.obj.gameBoard);
+        placePlayerShips(placementSection, player1, computer);
     })
     // Listen to button
         // Init player Class
