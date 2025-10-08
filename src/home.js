@@ -182,6 +182,24 @@ const home = () => {
         }
     }
 
+    const displayHit = (position, isShipHit) => {
+        const cells = document.querySelectorAll(".cell");
+        for (const cell of cells) {
+            let parsedIndex = parseInt(cell.dataset.index)
+            if (parsedIndex === position) {
+                if (!isShipHit) {
+                    cell.style.backgroundColor = "blue";
+                } else {
+                    cell.style.backgroundColor = "red";
+                }
+            }
+        }
+        console.log(missedHitCounter);
+    }
+
+    let missedHitCounter = 0;
+    let isShipHit = false;
+
     // TODO: differentiate cruise from sub
 
     // Computer attack player1
@@ -193,16 +211,21 @@ const home = () => {
         let randomPosition = getRandomIndex(max, min);
         console.log(computerRandomIndexArr.sort());
 
-        let ship;
+        let ship = null;
         let ships = player1.obj.ships;
         let possibleLength = ["5","4","3","2"];
 
         // Retrieve ship from the cell touched
         if (possibleLength.includes(player1GameBoard.board[randomPosition])) {
             ship = getShip(player1GameBoard.board[randomPosition], ships);
+            isShipHit = true;
+        } else {
+            missedHitCounter++;
+            isShipHit = false;
         }
 
-        player1GameBoard.receiveAttack(randomPosition, ship);
+        player1GameBoard.receiveAttack(randomPosition, ship, isShipHit);
+        displayHit(randomPosition, isShipHit);
         console.log(player1);
     }
 
@@ -251,7 +274,6 @@ const home = () => {
 
                 mainAttackHandler(player1, computer);
             }
-            console.log(placedShips);
         }
     }
 
@@ -332,6 +354,12 @@ const home = () => {
 };
 export default home;
 
+// Cell color code:
+    // No color, white -> free, invalid
+    // Yellow -> potential ship position
+    // Green -> placed ship
+    // Blue -> missed hit
+    // Red -> touched hit
 
 // Propose 2 opposants:
     // player
