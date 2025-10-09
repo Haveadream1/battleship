@@ -41,16 +41,22 @@ main {
 
     background-color: aquamarine;
 }
+
+#player1-section,
 #ships-section,
-#placement-section {
+#opponent-setcion {
     width: 220px;
     height: 220px;
 }
-#placement-section {
+.placement-section {
     display: flex;
     flex-wrap: wrap;
 
     background-color: brown;
+}
+.cell {
+    outline: solid 1px black;
+    background-color: white;
 }
 #ships-section {
     display: grid;
@@ -61,11 +67,6 @@ main {
 }
 #ships-section > * {
     background-color: rgba(98, 240, 240, 0.644);
-}
-
-.cell {
-    outline: solid 1px black;
-    background-color: white;
 }
 
 /* Alert section */
