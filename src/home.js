@@ -182,25 +182,10 @@ const home = () => {
         }
     }
 
-    const displayHit = (position, isShipHit) => {
-        const cells = document.querySelectorAll(".cell");
-        for (const cell of cells) {
-            let parsedIndex = parseInt(cell.dataset.index)
-            if (parsedIndex === position) {
-                if (!isShipHit) {
-                    cell.style.backgroundColor = "blue";
-                } else {
-                    cell.style.backgroundColor = "red";
-                }
-            }
-        }
-        console.log(missedHitCounter);
-    }
-
     let missedHitCounter = 0;
     let isShipHit = false;
 
-    // TODO: differentiate cruise from sub
+    // TODO: differentiate cruise from sub -> add +1 to all lengths
 
     // Computer attack player1
     const attackPlayer = (player1) => {
@@ -224,9 +209,52 @@ const home = () => {
             isShipHit = false;
         }
 
+        const player1Section = document.getElementById("player1-section");
+
         player1GameBoard.receiveAttack(randomPosition, ship, isShipHit);
-        displayHit(randomPosition, isShipHit);
+        domHandler.displayHit(randomPosition, isShipHit, player1Section);
         console.log(player1);
+    }
+
+    // TODO : call sunk method
+    const handleOpponentClickEvent = (e, opponentSection, computer) => {
+        let computerGameBoard = computer.obj.gameBoard;
+        let cellIndex = parseInt(e.target.dataset.index);
+        let isShipHit;
+
+        let ship = null;
+        let ships = computer.obj.ships;
+        let possibleLength = ["5","4","3","2"];
+
+        // Retrieve ship from the cell touched
+        if (possibleLength.includes(computerGameBoard.board[cellIndex])) {
+            ship = getShip(computerGameBoard.board[cellIndex], ships);
+            
+            isShipHit = true;
+        } else {
+            isShipHit = false;
+        }
+
+        computerGameBoard.receiveAttack(cellIndex, ship, isShipHit);
+        domHandler.displayHit(cellIndex, isShipHit, opponentSection);
+        console.log(computer);
+    }
+
+    const attackComputer = (computer) => {
+        let computerGameBoard = computer.obj.gameBoard;
+
+        const shipsSection = document.getElementById("ships-section");
+        shipsSection.remove();
+        
+        const opponentSection = domHandler.createOpponentSection();
+        domHandler.createCellEl(computerGameBoard.board.length, 10, opponentSection);
+
+        const cells = opponentSection.children;
+        let clickHandler = (e) => handleOpponentClickEvent(e, opponentSection, computer);
+
+        for (const cell of cells) {
+            cell.addEventListener("click", clickHandler, {once : true});
+        }
     }
 
     const mainAttackHandler = (player1, computer) => {
@@ -235,16 +263,19 @@ const home = () => {
 
         console.log(player1GameBoard.board, " \n", computerGameBoard.board);
 
-        attackPlayer(player1);
-        attackPlayer(player1);
-        attackPlayer(player1);
-        attackPlayer(player1);
-        attackPlayer(player1);
-        attackPlayer(player1);
-        attackPlayer(player1);
-        attackPlayer(player1);
-        attackPlayer(player1);
-        attackPlayer(player1);
+        attackComputer(computer);
+
+        // attackPlayer(player1);
+        // attackPlayer(player1);
+        // attackPlayer(player1);
+        // attackPlayer(player1);
+        // attackPlayer(player1);
+        // attackPlayer(player1);
+        // attackPlayer(player1);
+        // attackPlayer(player1);
+        // attackPlayer(player1);
+        // attackPlayer(player1);
+
         // While player || computer have all their ships alive
         // Computer attack on a random cell
         // Player click on a a random cell
@@ -269,8 +300,8 @@ const home = () => {
                 console.log("STOP, all ships placed");
                 
                 // Replace the element with a copy of himself and remove all events
-                const placementSection = document.getElementById("placement-section");
-                placementSection.replaceWith(placementSection.cloneNode(true));
+                const player1Section = document.getElementById("player1-section");
+                player1Section.replaceWith(player1Section.cloneNode(true));
 
                 mainAttackHandler(player1, computer);
             }
@@ -278,15 +309,15 @@ const home = () => {
     }
 
     // TODO: switch to a drop
-    const placePlayerShips = (placementSection, player1, computer) => {
+    const placePlayerShips = (player1Section, player1, computer) => {
         let area =  player1.obj.gameBoard.board.length;
         let player1GameBoard = player1.obj.gameBoard
 
         let overHandler = (e) => displayAvailablePosition(e, area, player1GameBoard);
         let clickHandler = (e) => handleClickEvent(e, player1, computer);
 
-        placementSection.addEventListener("mouseover", overHandler);
-        placementSection.addEventListener("click", clickHandler);
+        player1Section.addEventListener("mouseover", overHandler);
+        player1Section.addEventListener("click", clickHandler);
     }
 
     // ?? Make a check starting point with function ?
@@ -326,13 +357,16 @@ const home = () => {
         console.log("Computer opponent chosen");
         createdOpponentChoice.section.style.visibility = "hidden";
 
+        domHandler.createShipSection();
+
         let player1 = initPlayerClass("Player1", "Player", 10);
         let computer = initPlayerClass("Computer", "Computer", 10);
 
         placeComputerShips(computer.obj.gameBoard);
 
-        let placementSection = domHandler.createCellEl(player1.obj.gameBoard.board.length, 10);
-        placePlayerShips(placementSection, player1, computer);
+        const player1Section = document.getElementById("player1-section");
+        domHandler.createCellEl(player1.obj.gameBoard.board.length, 10, player1Section);
+        placePlayerShips(player1Section, player1, computer);
     })
     // Listen to button
         // Init player Class
