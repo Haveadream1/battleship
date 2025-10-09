@@ -167,6 +167,7 @@ const home = () => {
                 console.warn("Error: Case not handled");
         }
     }
+    // !! Fix issue of invalid computer position
 
     // Make sure computer never choose the same index
     let computerRandomIndexArr = [];
@@ -216,7 +217,6 @@ const home = () => {
         console.log(player1);
     }
 
-    // TODO : call sunk method
     const handlePlayer1ClickEvent = (e, opponentSection, computer) => {
         let computerGameBoard = computer.obj.gameBoard;
         let cellIndex = parseInt(e.target.dataset.index);
@@ -240,18 +240,23 @@ const home = () => {
         console.log(computer);
     }
 
+
     async function attackComputer(computer) {
         // Promise allow the function to pause, until resolve is called
-        return new Promise((resolve, reject) => { // resolve for succes, reject for failed
+        return new Promise((resolve, reject) => { // resolve for success, reject for fail
             let computerGameBoard = computer.obj.gameBoard;
 
             const shipsSection = document.getElementById("ships-section");
-            shipsSection.remove();
+            if (shipsSection) {
+                shipsSection.remove();
+            }
             
-            const opponentSection = domHandler.createOpponentSection();
-            domHandler.createCellEl(computerGameBoard.board.length, 10, opponentSection);
+            let opponentSection = document.getElementById("opponent-section");
+            if (opponentSection === null) {
+                opponentSection = domHandler.createOpponentSection();
+                domHandler.createCellEl(computerGameBoard.board.length, 10, opponentSection);
+            }
 
-            const cells = opponentSection.children;
             let clickHandler = (e) => {
                 handlePlayer1ClickEvent(e, opponentSection, computer);
                 resolve(); // Send a signal after completion of the handler
@@ -261,6 +266,7 @@ const home = () => {
         })
     }   
 
+    let turnCounter = 0;
     const mainAttackHandler = async (player1, computer) => {
         let player1GameBoard = player1.obj.gameBoard;
         let computerGameBoard = computer.obj.gameBoard;
@@ -269,17 +275,21 @@ const home = () => {
 
 
         // Create a while loop, add a security after 100 play
-        // let endGame = computerGameBoard.reportEndGame(ships);
+        console.log(computer.obj.ships);
+        let isPlayerWinner = computerGameBoard.reportEndGame(computer.obj.ships);
+        let isOpponentWinner = player1GameBoard.reportEndGame(player1.obj.ships);
         
-        // Wait for player to hit a cell
-        await attackComputer(computer)
-
-        attackPlayer(player1);
-
-        // While player || computer have all their ships alive
-        // Computer attack on a random cell
-        // Player click on a a random cell
-            // eventListener limited to once
+        while (!isPlayerWinner || !isOpponentWinner) {
+            if (turnCounter === 100) { // while loop security
+                break;
+            } else {
+                turnCounter++;
+                
+                // Wait for player to hit a cell, to run the next function
+                await attackComputer(computer);
+                attackPlayer(player1);
+            }
+        }
     }
 
     let placedShips = 0;
