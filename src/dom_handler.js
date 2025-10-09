@@ -91,10 +91,12 @@ export const displayHit = (position, isShipHit, parent) => {
     for (const cell of cells) {
         let parsedIndex = parseInt(cell.dataset.index)
         if (parsedIndex === position) {
-            if (!isShipHit) {
+            if (!isShipHit && cell.style.backgroundColor !== "red") {
                 cell.style.backgroundColor = "blue";
+                return;
             } else {
                 cell.style.backgroundColor = "red";
+                return;
             }
         }
     }
