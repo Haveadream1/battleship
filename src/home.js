@@ -131,7 +131,7 @@ const home = () => {
 
         for (const cell of cells) {
             if (indexArray.includes(parseInt(cell.dataset.index))) {
-                // Check if we can place the ship at the cell
+                // Visual check for cell availability
                 if (cell.style.backgroundColor !== "green" && cell.style.backgroundColor !== "white" ) {
                     cell.style.backgroundColor = "green";
 
@@ -169,40 +169,22 @@ const home = () => {
                 console.warn("Error: Case not handled");
         }
     }
-    // !! Fix issue of invalid computer position
 
-    // Make sure computer never choose the same index
+    // Recursive func, to have a different index
     let randomIndexArr = [];
     const getRandomIndex = (max, min) => {
         let randomPosition = Math.floor(Math.random() * (max - min) + min);
         if (!randomIndexArr.includes(randomPosition)) {
             randomIndexArr.push(randomPosition);
-            //console.log(randomPosition);
 
             return randomPosition;
-        } else {
-            getRandomIndex(max, min);
         }
+        getRandomIndex(max, min);
     }
-    // let randomIndexArr = [];
-    // const getRandomIndex = (max, min) => {
-    //     let randomPosition = Math.floor(Math.random() * (max - min) + min);
-    //     if (!randomIndexArr.includes(randomPosition)) {
-    //         randomIndexArr.push(randomPosition);
-    //         //console.log(randomPosition);
-
-    //         return randomPosition;
-    //     } else {
-    //         getRandomIndex(max, min);
-    //     }
-    // }
 
     let missedHitCounter = 0;
     let isShipHit = false;
 
-    // !! DOUBLE Event for player click, color override 
-
-    // Computer attack player1
     const attackPlayer = (player1) => {
         let player1GameBoard = player1.obj.gameBoard;
 
@@ -215,7 +197,7 @@ const home = () => {
         let ships = player1.obj.ships;
         let possibleLength = ["6","5","4","3","2"];
 
-        // Retrieve ship from the cell touched
+        // Check if position hit a ship
         if (possibleLength.includes(player1GameBoard.board[randomPosition])) {
             ship = getShip(player1GameBoard.board[randomPosition], ships);
             isShipHit = true;
@@ -231,6 +213,7 @@ const home = () => {
         console.log("Player obj: ", player1);
     }
 
+    let playerCellsArr = [];
     const handlePlayer1ClickEvent = (e, opponentSection, computer) => {
         let computerGameBoard = computer.obj.gameBoard;
         let cellIndex = parseInt(e.target.dataset.index);
@@ -239,6 +222,8 @@ const home = () => {
         let ship = null;
         let ships = computer.obj.ships;
         let possibleLength = ["6","5","4","3","2"];
+
+        playerCellsArr.push(e.target.dataset.index);
 
         // Retrieve ship from the cell touched
         if (possibleLength.includes(computerGameBoard.board[cellIndex])) {
@@ -253,7 +238,6 @@ const home = () => {
         domHandler.displayHit(cellIndex, isShipHit, opponentSection);
         console.log("Computer obj: ", computer);
     }
-
 
     async function attackComputer(computer) {
         // Promise allow the function to pause, until resolve is called
@@ -275,10 +259,22 @@ const home = () => {
                 handlePlayer1ClickEvent(e, opponentSection, computer);
                 resolve(); // Send a signal after completion of the handler
             };
-
-            opponentSection.addEventListener("click", clickHandler, {once : true});
+            
+            // Check position if position is already choosen before, remove the event for this cell
+            for (const cell of opponentSection.children) {
+                if (!playerCellsArr.includes(cell.dataset.index)) {
+                    cell.addEventListener("click", clickHandler, {once : true});
+                }
+            }
         })
     }   
+
+    const removeCellEvents = () => {
+        const opponentSection = document.getElementById("opponent-section");
+        for (const cell of opponentSection.children) {
+                cell.replaceWith(cell.cloneNode(true));
+            }
+    }
 
     let turnCounter = 0;
     const mainAttackHandler = async (player1, computer) => {
@@ -300,6 +296,7 @@ const home = () => {
             if (turnCounter === 200) { // while loop security
                 break;
             } else if (isPlayerWinner || isOpponentWinner)  {
+                removeCellEvents();
                 if (isPlayerWinner) {
                     console.warn("Player1 WIN !")
                 } else {
@@ -353,23 +350,6 @@ const home = () => {
         player1Section.addEventListener("mouseover", overHandler);
         player1Section.addEventListener("click", clickHandler);
     }
-
-    // ?? Make a check starting point with function ?
-
-    // const placeComputerShips = (gameBoard) => {
-    //     let max = gameBoard.board.length - 6; // to avoid overflow
-    //     let min = 1;
-
-    //     const shipsArr = initShipArr();
-    //     for (const ship of shipsArr) {
-    //         let startingPoint = getRandomIndex(max, min);
-    //         gameBoard.placeShip(ship.length, startingPoint);
-    //         console.log(ship.length, startingPoint);
-    //     }
-    //     //console.log(gameBoard.board);
-    //     randomIndexArr = [];
-    // }
-
 
     const placeComputerShips = (gameBoard) => {
         let area = gameBoard.board.length
