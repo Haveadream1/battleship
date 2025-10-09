@@ -211,13 +211,13 @@ const home = () => {
 
         const player1Section = document.getElementById("player1-section");
 
-        player1GameBoard.receiveAttack(randomPosition, ship, isShipHit);
+        player1GameBoard.attackShip(randomPosition, ship, isShipHit);
         domHandler.displayHit(randomPosition, isShipHit, player1Section);
         console.log(player1);
     }
 
     // TODO : call sunk method
-    const handleOpponentClickEvent = (e, opponentSection, computer) => {
+    const handlePlayer1ClickEvent = (e, opponentSection, computer) => {
         let computerGameBoard = computer.obj.gameBoard;
         let cellIndex = parseInt(e.target.dataset.index);
         let isShipHit;
@@ -235,46 +235,46 @@ const home = () => {
             isShipHit = false;
         }
 
-        computerGameBoard.receiveAttack(cellIndex, ship, isShipHit);
+        computerGameBoard.attackShip(cellIndex, ship, isShipHit);
         domHandler.displayHit(cellIndex, isShipHit, opponentSection);
         console.log(computer);
     }
 
-    const attackComputer = (computer) => {
-        let computerGameBoard = computer.obj.gameBoard;
+    async function attackComputer(computer) {
+        // Promise allow the function to pause, until resolve is called
+        return new Promise((resolve, reject) => { // resolve for succes, reject for failed
+            let computerGameBoard = computer.obj.gameBoard;
 
-        const shipsSection = document.getElementById("ships-section");
-        shipsSection.remove();
-        
-        const opponentSection = domHandler.createOpponentSection();
-        domHandler.createCellEl(computerGameBoard.board.length, 10, opponentSection);
+            const shipsSection = document.getElementById("ships-section");
+            shipsSection.remove();
+            
+            const opponentSection = domHandler.createOpponentSection();
+            domHandler.createCellEl(computerGameBoard.board.length, 10, opponentSection);
 
-        const cells = opponentSection.children;
-        let clickHandler = (e) => handleOpponentClickEvent(e, opponentSection, computer);
+            const cells = opponentSection.children;
+            let clickHandler = (e) => {
+                handlePlayer1ClickEvent(e, opponentSection, computer);
+                resolve(); // Send a signal after completion of the handler
+            };
 
-        for (const cell of cells) {
-            cell.addEventListener("click", clickHandler, {once : true});
-        }
-    }
+            opponentSection.addEventListener("click", clickHandler, {once : true});
+        })
+    }   
 
-    const mainAttackHandler = (player1, computer) => {
+    const mainAttackHandler = async (player1, computer) => {
         let player1GameBoard = player1.obj.gameBoard;
         let computerGameBoard = computer.obj.gameBoard;
 
         console.log(player1GameBoard.board, " \n", computerGameBoard.board);
 
-        attackComputer(computer);
 
-        // attackPlayer(player1);
-        // attackPlayer(player1);
-        // attackPlayer(player1);
-        // attackPlayer(player1);
-        // attackPlayer(player1);
-        // attackPlayer(player1);
-        // attackPlayer(player1);
-        // attackPlayer(player1);
-        // attackPlayer(player1);
-        // attackPlayer(player1);
+        // Create a while loop, add a security after 100 play
+        // let endGame = computerGameBoard.reportEndGame(ships);
+        
+        // Wait for player to hit a cell
+        await attackComputer(computer)
+
+        attackPlayer(player1);
 
         // While player || computer have all their ships alive
         // Computer attack on a random cell
