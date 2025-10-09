@@ -3,22 +3,22 @@ export class Ship {
         this.name = name
         this.length = length;
         this.hits = 0;
-        this.sunk = false;
+        this.isSunk = false;
     }
 
     hit() {
-        if (this.sunk === false) {
+        if (this.isSunk === false) {
             this.hits += 1;
         } else {
             console.warn("Ship is already sunk");
         }
     }
 
-    isSunk() {
+    sunk() {
         if (this.hits === this.length) {
-            return true;
+            this.isSunk = true;
         } else {
-            return false;
+            return;
         }
     }
 }
