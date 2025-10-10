@@ -33,8 +33,23 @@ export const createOpponentChoiceEl = () => {
     }
 }
 
+export const createPlayer1Section = () => {
+    const mainSection = document.getElementById("main-section");
+
+    const player1Section = document.createElement("section");
+    player1Section.setAttribute("id", "player1-section");
+    player1Section.classList.add("placement-section");
+    mainSection.appendChild(player1Section);
+
+    return player1Section;
+}
+
 export const createShipSection = () => {
-    const shipsSection = document.getElementById("ships-section");
+    const mainSection = document.getElementById("main-section");
+
+    const shipsSection = document.createElement("section");
+    shipsSection.setAttribute("id", "ships-section");
+    mainSection.appendChild(shipsSection);
 
     for (let i = 0; i < 5; i++) {
         const section = document.createElement("section");
@@ -53,22 +68,23 @@ export const createOpponentSection = () => {
     return opponentSection;
 }
 
-export const createAlertEl = () => {
+export const createAlertEl = (winnerName) => {
     const main = document.querySelector("main");
     const alertSection = document.createElement("section");
     alertSection.setAttribute("id", "alert-section");
     main.appendChild(alertSection);
 
     const textAlert = document.createElement("p");
-    textAlert.textContent = "Congratulations";
+    textAlert.textContent = `Congratulations ${winnerName} !`;
     alertSection.appendChild(textAlert);
 
     const buttonAlert = document.createElement("button");
     buttonAlert.textContent = "Play again";
     buttonAlert.type = "button";
+    buttonAlert.setAttribute("id", "play-again-button");
     alertSection.appendChild(buttonAlert);
 
-    console.log("Alert created");
+    return alertSection;
 }
 
 export const createCellEl = (area, size, parent) => {
