@@ -34,14 +34,17 @@ export default class GameBoard {
         return this.board;
     }
 
-    reportEndGame() {
-        let shipPossibleLength = ["2","3","3","4","5"];
-        for (let i = 0; i < this.board.length; i++) {
-            // check if there is a ship not yet hit
-            if (shipPossibleLength.includes(this.board[i])) { 
-                return false
+    // !! Correct method, change of class
+    reportEndGame(ships) {
+        let bool = false;
+        for (const ship of ships) {
+            if (ship.isSunk === true) {
+                console.log(ship);
+                bool = true;
+            } else if (ship.isSunk === false) {
+               return false;
             }
         }
-        return true
+        return bool;
     }
 }
