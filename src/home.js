@@ -19,18 +19,9 @@ const home = () => {
         return shipsArr;
     }
 
-    const cleanGrid = () => {
-        const cells = document.querySelectorAll(".cell");
-        cells.forEach(cell => {
-            if (cell.style.backgroundColor !== "green") {
-                cell.style.backgroundColor = "white";
-            }
-        })
-    }
-
+    // Depending on the ship length, select the starting index of invalid columns
     const checkStartingColumn = (shipLength, area) => {
-        // Depending on the ship length, select the starting index of invalid columns
-        let multipleArr;
+        let multipleArr = [];
         switch (shipLength) {
             case 2:
                 multipleArr = [9];
@@ -52,7 +43,7 @@ const home = () => {
         }
 
         // Loop through all cells of the same column
-        let invalidStartingPointArr = [];
+        let invalidStartingPointArr = []; // After each func call, reset arr;
         for (const point of multipleArr) {
             for (let i = point; i < area; i+=10) {
                 invalidStartingPointArr.push(i);
@@ -76,22 +67,31 @@ const home = () => {
         return isPositionTaken;
     } 
 
+    const getRemainingShip = (ships) => {
+        for (const ship of ships) {
+            if (ship.isPlaced === false) {
+                console.log(ship, ships);
+                return ship;
+            }
+        }
+    }
+
     let invalidStartingPointArr = null;
-    const displayAvailablePosition = (e, area, gameBoard) => {
-        cleanGrid();
+    const displayAvailablePosition = (e, area, player1, gameBoard) => {
+        domHandler.cleanGrid();
 
         // !! ISSUE identified length
-        let shipLength = shipArr[0].length;
-        //console.log(shipLength)
+        let ship = getRemainingShip(player1.obj.ships);
+        let shipLength = ship.length;
+        console.log(ship, shipLength);
     
-        const indexArr = new Array;
+        let indexArr = [];
         const cells = document.querySelectorAll(".cell");
 
         invalidStartingPointArr = checkStartingColumn(shipLength, area);
 
-        let parsedIndex = parseInt(e.target.dataset.index)
+        let parsedIndex = parseInt(e.target.dataset.index);
         let isAllShipPositionValid = checkAllShipPositions(gameBoard, parsedIndex, shipLength);
-        //console.log(isAllShipPositionValid);
 
         // Check starting column and ship position
         for (let i = 0; i < shipLength; i++) {
@@ -110,13 +110,16 @@ const home = () => {
                 }
             }
         })
+        console.log(invalidStartingPointArr);
+        // invalidStartingPointArr = [];
+
         //console.log(indexArr);
     }
 
     const displayShipPlacedPosition = (e, shipLength, gameBoard) => {
         if (e.target === null || e.target === undefined) console.warn("Target is invalid");
 
-        const indexArray = new Array;
+        let indexArray = [];
         const cells = document.querySelectorAll(".cell");
 
         let isCellAvailable = false;
@@ -144,7 +147,7 @@ const home = () => {
 
         if (isCellAvailable) {
             gameBoard.placeShip(shipLength, parsedIndex);
-            shipArr.shift();
+            // shipArr.shift();
         }
         return isCellAvailable;
     }
@@ -168,8 +171,9 @@ const home = () => {
         }
     }
 
+
+    let randomIndexArr = []; // After each func call, reset arr;
     // Recursive func, to have a different index
-    let randomIndexArr = [];
     const getRandomIndex = (max, min) => {
         let randomPosition = Math.floor(Math.random() * (max - min) + min);
         if (!randomIndexArr.includes(randomPosition)) {
@@ -272,8 +276,8 @@ const home = () => {
     const removeCellEvents = () => {
         const opponentSection = document.getElementById("opponent-section");
         for (const cell of opponentSection.children) {
-                cell.replaceWith(cell.cloneNode(true));
-            }
+            cell.replaceWith(cell.cloneNode(true));
+        }
     }
 
     let turnCounter = 0;
@@ -288,6 +292,7 @@ const home = () => {
         isShipHit = false;
         playerCellsArr = [];
         turnCounter = 0;
+        placedShips = 0;
 
         const alertSection = domHandler.createAlertEl(winnerName);
 
@@ -359,16 +364,16 @@ const home = () => {
 
         let player1GameBoard = player1.obj.gameBoard;
 
-        let shipsArr = initShipArr();
-        let numOfShips = shipsArr.length;
-
-        let shipLength = shipArr[0].length;
-        //console.log(shipLength);
+        let ship = getRemainingShip(player1.obj.ships);
+        let shipLength = ship.length;
+        let numOfShips = player1.obj.ships.length;
 
         let isShipPlaced = displayShipPlacedPosition(e, shipLength, player1GameBoard);
-        //console.log(isShipPlaced);
+
         if (isShipPlaced) {
+            ship.isPlaced = true;
             placedShips++;
+
             if (placedShips === numOfShips) {
                 console.log("STOP, all ships placed");
                 
@@ -384,29 +389,29 @@ const home = () => {
     // TODO: switch to a drop
     const placePlayerShips = (player1Section, player1, computer) => {
         let area =  player1.obj.gameBoard.board.length;
-        let player1GameBoard = player1.obj.gameBoard
+        let player1GameBoard = player1.obj.gameBoard;
 
-        let overHandler = (e) => displayAvailablePosition(e, area, player1GameBoard);
+        let overHandler = (e) => displayAvailablePosition(e, area, player1, player1GameBoard);
         let clickHandler = (e) => handleClickEvent(e, player1, computer);
 
         player1Section.addEventListener("mouseover", overHandler);
         player1Section.addEventListener("click", clickHandler);
     }
 
-    const placeComputerShips = (gameBoard) => {
-        let area = gameBoard.board.length
+    const placeComputerShips = (computer) => {
+        let gameBoard = computer.obj.gameBoard;
+        let area = gameBoard.board.length;
         let max = gameBoard.board.length - 6; // to avoid overflow
         let min = 1;
 
-        const shipsArr = initShipArr();
-        const maxAttemps = 100
+        let shipsArr = computer.obj.ships;
+        const maxAttemps = 100;
 
         for (const ship of shipsArr) {
-            let isShipPlaced = false;
             let attemps = 0;
 
             // Loop until each starting columns and empty cell are selectioned
-            while (!isShipPlaced && attemps < maxAttemps) {
+            while (ship.isPlaced === false && attemps < maxAttemps) {
                 attemps++;
 
                 let startingPoint = getRandomIndex(max, min);
@@ -415,13 +420,16 @@ const home = () => {
             
                 if (!invalidStartingPointArr.includes(startingPoint) && isAllShipPositionValid) {
                     gameBoard.placeShip(ship.length, startingPoint);
+                    ship.isPlaced = true;
+
                     console.log(ship.length, startingPoint);
-                    isShipPlaced = true;
                 }
             }
         }
-        console.log(gameBoard.board);
+        invalidStartingPointArr = [];
         randomIndexArr = [];
+
+        console.log(gameBoard.board);
     }   
 
     const initPlayerClass = (name, type, boardSize) => {
@@ -434,38 +442,41 @@ const home = () => {
         }
     }
 
-    // Handle oppent choice
+    const handlePlayer1Btn = () => {
+        console.log("Player opponent chosen");
+        createdOpponentChoice.section.remove();
+    }
+    const handleComputerBtn = () => {
+        console.log("Computer opponent chosen");
+        createdOpponentChoice.section.remove();
+
+        const player1Section = domHandler.createPlayer1Section();
+        domHandler.createShipSection();
+    
+        let player1 = initPlayerClass("Player1", "Player", 10);
+        let computer = initPlayerClass("Computer", "Computer", 10);
+        console.log(player1, computer);
+
+        placeComputerShips(computer);
+
+        domHandler.createCellEl(player1.obj.gameBoard.board.length, 10, player1Section);
+        placePlayerShips(player1Section, player1, computer);
+    }
+
+    // !! Review tests
     const createdOpponentChoice = domHandler.createOpponentChoiceEl();
 
     const handleGameInit = (createdOpponentChoice) => {
-        createdOpponentChoice.player1Btn.addEventListener("click", () => {
-            console.log("Player opponent chosen");
-            createdOpponentChoice.section.remove();
-        })
-        
-        createdOpponentChoice.computerBtn.addEventListener("click", () => {
-            console.log("Computer opponent chosen");
-            createdOpponentChoice.section.remove();
-
-            const player1Section = domHandler.createPlayer1Section();
-            domHandler.createShipSection();
-        
-            let player1 = initPlayerClass("Player1", "Player", 10);
-            let computer = initPlayerClass("Computer", "Computer", 10);
-            console.log(player1, computer);
-
-            placeComputerShips(computer.obj.gameBoard);
-
-            domHandler.createCellEl(player1.obj.gameBoard.board.length, 10, player1Section);
-            console.log()
-            placePlayerShips(player1Section, player1, computer);
-        })
+        createdOpponentChoice.player1Btn.addEventListener("click", handlePlayer1Btn);
+        createdOpponentChoice.computerBtn.addEventListener("click", handleComputerBtn);
     };
     handleGameInit(createdOpponentChoice);
 };
 export default home;
 
-
+// handleGameInit -> (createPlayer1Section, createShipSection,initPlayerClass, initPlayerClass, placeComputerShips, createCellEl) 
+// -> placePlayerShips -> (overHandler, clickHandler)
+// -> 
 // Listen to button
     // Init player Class
     // Place computer ships
