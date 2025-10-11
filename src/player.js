@@ -5,4 +5,17 @@ export default class Player {
         this.gameBoard = gameBoard; // each player contains their own
         this.ships = ships;
     }
+
+    reportEndGame() {
+        let bool = false;
+        for (const ship of this.ships) {
+            if (ship.isSunk === true) {
+                console.log(ship);
+                bool = true;
+            } else if (ship.isSunk === false) {
+               return false;
+            }
+        }
+        return bool;
+    }
 }

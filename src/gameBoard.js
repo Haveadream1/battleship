@@ -33,18 +33,4 @@ export default class GameBoard {
         }
         return this.board;
     }
-
-    // !! Correct method, change of class
-    reportEndGame(ships) {
-        let bool = false;
-        for (const ship of ships) {
-            if (ship.isSunk === true) {
-                console.log(ship);
-                bool = true;
-            } else if (ship.isSunk === false) {
-               return false;
-            }
-        }
-        return bool;
-    }
 }
