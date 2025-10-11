@@ -51,10 +51,17 @@ export const createShipSection = () => {
     shipsSection.setAttribute("id", "ships-section");
     mainSection.appendChild(shipsSection);
 
+    const shipNameArr = ["Carrier", "Battleship", "Cruiser", "Submarine", "Destroyer"];
+    const shipLengthArr = [6,5,4,3,2];
     for (let i = 0; i < 5; i++) {
         const section = document.createElement("section");
+        section.classList.add("ship-choice");
         shipsSection.appendChild(section);
-    }
+
+        const text = document.createElement("p");
+        text.textContent = `${shipNameArr[i]} (${shipLengthArr[i]})`;
+        section.appendChild(text);
+    }   
 }
 
 export const createOpponentSection = () => {
@@ -102,12 +109,17 @@ export const createCellEl = (area, size, parent) => {
     }
 }
 
+const green = "rgb(168, 238, 188)";
+const rose = "rgb(238, 182, 182)";
+const red = "rgb(229, 105, 105)";
+const blue = "rgb(133, 161, 231)";
+
 // Clean the background color of each cell not placed
 export const cleanGrid = () => {
     const cells = document.querySelectorAll(".cell");
     cells.forEach(cell => {
-        if (cell.style.backgroundColor !== "green") {
-            cell.style.backgroundColor = "white";
+        if (cell.style.backgroundColor !== green) {
+            cell.style.backgroundColor = rose;
         }
     })
 }
@@ -117,13 +129,18 @@ export const displayHit = (position, isShipHit, parent) => {
     for (const cell of cells) {
         const parsedIndex = parseInt(cell.dataset.index)
         if (parsedIndex === position) {
-            if (!isShipHit && cell.style.backgroundColor !== "red") {
-                cell.style.backgroundColor = "blue";
+            if (!isShipHit && cell.style.backgroundColor !== red) {
+                cell.style.backgroundColor = blue;
                 return;
             } else {
-                cell.style.backgroundColor = "red";
+                cell.style.backgroundColor = red;
                 return;
             }
         }
     }
+}
+
+export const changeMainText = (text) => {
+    const mainText = document.getElementById("main-text");
+    mainText.textContent = text;
 }
