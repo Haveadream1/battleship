@@ -14,5 +14,14 @@ test("Get the player type to be computer", () => {
 test("Get the player board to be of size 16", () => {
     const gameBoard = new GameBoard(4);
     const player = new Player("Player1", "Player", gameBoard.board);
-    expect(player.board.length).toBe(16)
+    expect(player.board.length).toBe(16);
+})
+
+test("Get the boolean to be true to report end game", () => {
+    const ships = [
+        {name: 'Carrier', length: 6, hits: 6, isSunk: true},
+        {name: 'Battleship', length: 5, hits: 5, isSunk: true}
+    ]
+    const player = new Player("Player1", "Player", NaN, ships);
+    expect(player.reportEndGame()).toBe(true);
 })
