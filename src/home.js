@@ -4,6 +4,10 @@ import { Ship } from "./ship.js";
 import * as domHandler from "./dom_handler.js";
 
 const home = () => {
+    const green = "rgb(168, 238, 188)";
+    const rose = "rgb(238, 182, 182)";
+    const orange = "rgb(245, 210, 154)";
+
     const initShipArr = () => {
         const shipLengthArr = [6,5,4,3,2];
         const shipNameArr = ["Carrier", "Battleship", "Cruiser", "Submarine", "Destroyer"];
@@ -101,8 +105,8 @@ const home = () => {
         // Visualize the ships
         cells.forEach(cell => {
             if (indexArr.includes(parseInt(cell.dataset.index))) {
-                if (cell.style.backgroundColor !== "green") {
-                    cell.style.backgroundColor = "orange";
+                if (cell.style.backgroundColor !== green) {
+                    cell.style.backgroundColor = orange;
                 }
             }
         })
@@ -126,8 +130,9 @@ const home = () => {
         for (const cell of cells) {
             if (indexArray.includes(parseInt(cell.dataset.index))) {
                 // Visual check for cell availability
-                if (cell.style.backgroundColor !== "green" && cell.style.backgroundColor !== "white" ) {
-                    cell.style.backgroundColor = "green";
+                if (cell.style.backgroundColor !== green && cell.style.backgroundColor !== rose) {
+                    console.log("NOT")
+                    cell.style.backgroundColor = green;
 
                     isCellAvailable = true;
                 } else {
@@ -286,6 +291,7 @@ const home = () => {
 
     const handleEndGame = (winnerName) => {
         resetVariables();
+        domHandler.changeMainText("");
 
         const alertSection = domHandler.createAlertEl(winnerName);
 
@@ -340,6 +346,7 @@ const home = () => {
 
             if (placedShips === numOfShips) {
                 console.log("STOP, all ships placed");
+                domHandler.changeMainText("Let the naval war begin !");
                 
                 // Replace the element with a copy of himself and remove all events
                 player1Section.replaceWith(player1Section.cloneNode(true));
@@ -408,10 +415,12 @@ const home = () => {
     const handlePlayer1Btn = (createdOpponentChoice) => {
         console.log("Player opponent chosen");
         createdOpponentChoice.section.remove();
+        domHandler.changeMainText("Place your battleships");
     }
     const handleComputerBtn = (createdOpponentChoice) => {
         console.log("Computer opponent chosen");
         createdOpponentChoice.section.remove();
+        domHandler.changeMainText("Place your battleships");
 
         const player1Section = domHandler.createPlayer1Section();
         domHandler.createShipSection();
