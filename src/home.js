@@ -297,17 +297,14 @@ const home = () => {
     }
 
     const handleAttackLoop = async (player1, computer) => {
-        const player1GameBoard = player1.obj.gameBoard;
-        const computerGameBoard = computer.obj.gameBoard;
-
-        let isPlayerWinner = computerGameBoard.reportEndGame(computer.obj.ships);
-        let isOpponentWinner = player1GameBoard.reportEndGame(player1.obj.ships);
+        let isPlayerWinner = false;
+        let isOpponentWinner = false;
         
         let turnCounter = 0;
         while (!isPlayerWinner || !isOpponentWinner) {
-            isPlayerWinner = computerGameBoard.reportEndGame(computer.obj.ships);
-            isOpponentWinner = player1GameBoard.reportEndGame(player1.obj.ships);
-            console.log(`Player won: ${isPlayerWinner}, Computer won: ${isPlayerWinner}`);
+            isPlayerWinner = computer.obj.reportEndGame();
+            isOpponentWinner = player1.obj.reportEndGame();
+            console.log(`Player won: ${isPlayerWinner}, Computer won: ${isOpponentWinner}`);
 
             if (turnCounter >= 200) break;
 
