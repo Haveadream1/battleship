@@ -42,8 +42,9 @@ const home = () => {
                 console.warn("Invalid ship length: ", shipLength);
         }
 
-        // Loop through all cells of the same column
         let invalidStartingPointArr = []; // After each func call, reset arr;
+
+        // Loop through all cells of the same column
         for (const point of multipleArr) {
             for (let i = point; i < area; i+=10) {
                 invalidStartingPointArr.push(i);
@@ -51,8 +52,6 @@ const home = () => {
         }
         return invalidStartingPointArr;
     }
-
-    let shipArr = initShipArr();
 
     // Check positions of a ship, whether it's on top of another or not
     const checkAllShipPositions = (gameBoard, parsedIndex, shipLength) => {
@@ -70,7 +69,6 @@ const home = () => {
     const getRemainingShip = (ships) => {
         for (const ship of ships) {
             if (ship.isPlaced === false) {
-                console.log(ship, ships);
                 return ship;
             }
         }
@@ -80,18 +78,16 @@ const home = () => {
     const displayAvailablePosition = (e, area, player1, gameBoard) => {
         domHandler.cleanGrid();
 
-        // !! ISSUE identified length
-        let ship = getRemainingShip(player1.obj.ships);
-        let shipLength = ship.length;
-        console.log(ship, shipLength);
-    
-        let indexArr = [];
+        const ship = getRemainingShip(player1.obj.ships);
+        const shipLength = ship.length;
         const cells = document.querySelectorAll(".cell");
 
-        invalidStartingPointArr = checkStartingColumn(shipLength, area);
+        const parsedIndex = parseInt(e.target.dataset.index);
+        const isAllShipPositionValid = checkAllShipPositions(gameBoard, parsedIndex, shipLength);
+    
+        let indexArr = [];
 
-        let parsedIndex = parseInt(e.target.dataset.index);
-        let isAllShipPositionValid = checkAllShipPositions(gameBoard, parsedIndex, shipLength);
+        invalidStartingPointArr = checkStartingColumn(shipLength, area);
 
         // Check starting column and ship position
         for (let i = 0; i < shipLength; i++) {
@@ -111,19 +107,16 @@ const home = () => {
             }
         })
         console.log(invalidStartingPointArr);
-        // invalidStartingPointArr = [];
-
-        //console.log(indexArr);
     }
 
     const displayShipPlacedPosition = (e, shipLength, gameBoard) => {
-        if (e.target === null || e.target === undefined) console.warn("Target is invalid");
+        if (e.target === null || typeof e.target === undefined) console.warn("Target is invalid");
+
+        const cells = document.querySelectorAll(".cell");
+        const parsedIndex = parseInt(e.target.dataset.index);
 
         let indexArray = [];
-        const cells = document.querySelectorAll(".cell");
-
         let isCellAvailable = false;
-        let parsedIndex = parseInt(e.target.dataset.index);
 
         // Represent the ship legnth in the array of index
         for (let i = 0; i < shipLength; i++) {
@@ -144,17 +137,13 @@ const home = () => {
                 }   
             }   
         }
-
-        if (isCellAvailable) {
-            gameBoard.placeShip(shipLength, parsedIndex);
-            // shipArr.shift();
-        }
+        if (isCellAvailable) gameBoard.placeShip(shipLength, parsedIndex);
+    
         return isCellAvailable;
     }
     
     // Return the ship corresponding to the value in the board
     const getShip = (boardPosition, ships) => {
-        //console.log(boardPosition)
         switch (boardPosition) {
             case "6":
                 return ships[0];             
@@ -171,7 +160,6 @@ const home = () => {
         }
     }
 
-
     let randomIndexArr = []; // After each func call, reset arr;
     // Recursive func, to have a different index
     const getRandomIndex = (max, min) => {
@@ -184,83 +172,72 @@ const home = () => {
         getRandomIndex(max, min);
     }
 
-    let missedHitCounter = 0;
-    let isShipHit = false;
-
     const attackPlayer = (player1) => {
-        let player1GameBoard = player1.obj.gameBoard;
+        const player1GameBoard = player1.obj.gameBoard;
+        const max = 100;
+        const min = 0;
+        const randomPosition = getRandomIndex(max, min);
 
-        let max = 100;
-        let min = 0;
-        let randomPosition = getRandomIndex(max, min);
-        console.log(randomIndexArr.sort());
+        const ships = player1.obj.ships;
+        const possibleLength = ["6","5","4","3","2"];
 
-        let ship = null;
-        let ships = player1.obj.ships;
-        let possibleLength = ["6","5","4","3","2"];
+        let ship;
+        let isShipHit = false;
 
         // Check if position hit a ship
         if (possibleLength.includes(player1GameBoard.board[randomPosition])) {
             ship = getShip(player1GameBoard.board[randomPosition], ships);
             isShipHit = true;
-        } else {
-            missedHitCounter++;
-            isShipHit = false;
         }
-
         const player1Section = document.getElementById("player1-section");
-
-        player1GameBoard.attackShip(randomPosition, ship, isShipHit);
         domHandler.displayHit(randomPosition, isShipHit, player1Section);
+        player1GameBoard.attackShip(randomPosition, ship, isShipHit);
+
+        console.log(randomIndexArr.sort());
         console.log("Player obj: ", player1);
     }
 
     let playerCellsArr = [];
-    const handlePlayer1ClickEvent = (e, opponentSection, computer) => {
-        if (e.target === null || e.target === undefined) console.warn("Target is invalid");
+    const handlePlayer1ClickAttack = (e, opponentSection, computer) => {
+        if (e.target === null || typeof e.target === undefined) console.warn("Target is invalid");
 
-        let computerGameBoard = computer.obj.gameBoard;
-        let cellIndex = parseInt(e.target.dataset.index);
-        let isShipHit;
+        const computerGameBoard = computer.obj.gameBoard;
+        const cellIndex = parseInt(e.target.dataset.index);
 
-        let ship = null;
-        let ships = computer.obj.ships;
-        let possibleLength = ["6","5","4","3","2"];
+        const ships = computer.obj.ships;
+        const possibleLength = ["6","5","4","3","2"];
 
-        playerCellsArr.push(e.target.dataset.index);
+        let ship;
+        let isShipHit = false;
 
         // Retrieve ship from the cell touched
         if (possibleLength.includes(computerGameBoard.board[cellIndex])) {
-            ship = getShip(computerGameBoard.board[cellIndex], ships);
-            
             isShipHit = true;
-        } else {
-            isShipHit = false;
+            ship = getShip(computerGameBoard.board[cellIndex], ships);
         }
-
+        playerCellsArr.push(e.target.dataset.index);
         computerGameBoard.attackShip(cellIndex, ship, isShipHit);
         domHandler.displayHit(cellIndex, isShipHit, opponentSection);
+
         console.log("Computer obj: ", computer);
     }
 
     async function attackComputer(computer) {
         // Promise allow the function to pause, until resolve is called
         return new Promise((resolve, reject) => { // resolve for success, reject for fail
-            let computerGameBoard = computer.obj.gameBoard;
+            const computerGameBoard = computer.obj.gameBoard;
 
             const shipsSection = document.getElementById("ships-section");
-            if (shipsSection) {
-                shipsSection.remove();
-            }
+            if (shipsSection) shipsSection.remove();
             
             let opponentSection = document.getElementById("opponent-section");
-            if (opponentSection === null) {
+            if (!opponentSection) {
                 opponentSection = domHandler.createOpponentSection();
                 domHandler.createCellEl(computerGameBoard.board.length, 10, opponentSection);
             }
 
             let clickHandler = (e) => {
-                handlePlayer1ClickEvent(e, opponentSection, computer);
+                handlePlayer1ClickAttack(e, opponentSection, computer);
                 resolve(); // Send a signal after completion of the handler
             };
             
@@ -280,19 +257,35 @@ const home = () => {
         }
     }
 
-    let turnCounter = 0;
-    let winnerName;
+    // Remove all created DOM elements
+    const handlePlayAgainBtn = (alertSection, mainSection) => {
+        console.log("PLAY AGAIN");
 
-    //TODO: RESET ALL ARRAYS
+        mainSection.style.filter = "blur(0px)";
+        alertSection.remove();
+
+        const player1Section = document.getElementById("player1-section");
+        player1Section.remove();
+
+        const opponentSection = document.getElementById("opponent-section");
+        opponentSection.remove();
+
+        const createdOpponentChoice = domHandler.createOpponentChoiceEl();
+        handleGameInit(createdOpponentChoice);
+    }
+
+    const resetVariables = () => {
+        if (invalidStartingPointArr) invalidStartingPointArr = null;
+
+        if (randomIndexArr) randomIndexArr = [];
+
+        if (playerCellsArr) playerCellsArr = [];
+
+        if (placedShips) placedShips = 0;
+    }
+
     const handleEndGame = (winnerName) => {
-        shipArr = initShipArr();
-        invalidStartingPointArr = null;
-        randomIndexArr = [];
-        missedHitCounter = 0;
-        isShipHit = false;
-        playerCellsArr = [];
-        turnCounter = 0;
-        placedShips = 0;
+        resetVariables();
 
         const alertSection = domHandler.createAlertEl(winnerName);
 
@@ -300,75 +293,49 @@ const home = () => {
         mainSection.style.filter = "blur(5px)";
 
         const playAgainBtn = document.getElementById("play-again-button");
-        playAgainBtn.addEventListener("click", (e) => {
-            console.log("PLAY AGAIN");
-
-            alertSection.remove();
-            mainSection.style.filter = "blur(0px)";
-
-            const player1Section = document.getElementById("player1-section");
-            player1Section.remove();
-
-            const opponentSection = document.getElementById("opponent-section");
-            opponentSection.remove();
-
-            const createdOpponentChoice = domHandler.createOpponentChoiceEl();
-            handleGameInit(createdOpponentChoice);
-        })
+        playAgainBtn.addEventListener("click", () => handlePlayAgainBtn(alertSection, mainSection));
     }
 
-    const mainAttackHandler = async (player1, computer) => {
-        let player1GameBoard = player1.obj.gameBoard;
-        let computerGameBoard = computer.obj.gameBoard;
+    const handleAttackLoop = async (player1, computer) => {
+        const player1GameBoard = player1.obj.gameBoard;
+        const computerGameBoard = computer.obj.gameBoard;
 
-        //console.log(player1GameBoard.board, " \n", computerGameBoard.board);
-
-        // Create a while loop, add a security after 100 play
-        console.log(computer.obj.ships);
         let isPlayerWinner = computerGameBoard.reportEndGame(computer.obj.ships);
         let isOpponentWinner = player1GameBoard.reportEndGame(player1.obj.ships);
         
-        while (isPlayerWinner === false || isOpponentWinner === false) {
+        let turnCounter = 0;
+        while (!isPlayerWinner || !isOpponentWinner) {
             isPlayerWinner = computerGameBoard.reportEndGame(computer.obj.ships);
             isOpponentWinner = player1GameBoard.reportEndGame(player1.obj.ships);
-            console.log(isPlayerWinner, isOpponentWinner);
+            console.log(`Player won: ${isPlayerWinner}, Computer won: ${isPlayerWinner}`);
 
-            if (turnCounter === 200) { // while loop security
-                break;
-            } else if (isPlayerWinner || isOpponentWinner)  {
+            if (turnCounter >= 200) break;
+
+            if (isPlayerWinner || isOpponentWinner) {
                 removeCellEvents();
-
-                if (isPlayerWinner) {
-                    winnerName = "Player1";
-                    console.warn("Player1 WIN !");
-                } else {
-                    winnerName = "Computer";
-                    console.warn("Opponent WIN !");
-                }
+                const winnerName = isPlayerWinner ? "Player1" : "Computer";
                 handleEndGame(winnerName);
-
                 break;
-            } else {
-                turnCounter++;
-                
-                // Wait for player to hit a cell, to run the next function
-                await attackComputer(computer);
-                attackPlayer(player1);
             }
+            turnCounter++;
+
+            // Wait for player to hit a cell, to pass turn to opponent
+            await attackComputer(computer);
+            attackPlayer(player1);
         }
     }
 
     let placedShips = 0;
-    const handleClickEvent = (e, player1, computer) => {
-        if (e.target === null || e.target === undefined) console.warn("Target is invalid");
+    const placePlayer1Ship = (e, player1, computer, player1Section) => {
+        if (e.target === null || typeof e.target === undefined) console.warn("Target is invalid");
 
-        let player1GameBoard = player1.obj.gameBoard;
+        const player1GameBoard = player1.obj.gameBoard;
 
-        let ship = getRemainingShip(player1.obj.ships);
-        let shipLength = ship.length;
-        let numOfShips = player1.obj.ships.length;
+        const ship = getRemainingShip(player1.obj.ships);
+        const shipLength = ship.length;
+        const numOfShips = player1.obj.ships.length;
 
-        let isShipPlaced = displayShipPlacedPosition(e, shipLength, player1GameBoard);
+        const isShipPlaced = displayShipPlacedPosition(e, shipLength, player1GameBoard);
 
         if (isShipPlaced) {
             ship.isPlaced = true;
@@ -378,33 +345,32 @@ const home = () => {
                 console.log("STOP, all ships placed");
                 
                 // Replace the element with a copy of himself and remove all events
-                const player1Section = document.getElementById("player1-section");
                 player1Section.replaceWith(player1Section.cloneNode(true));
 
-                mainAttackHandler(player1, computer);
+                handleAttackLoop(player1, computer);
             }
         }
     }
 
     // TODO: switch to a drop
     const placePlayerShips = (player1Section, player1, computer) => {
-        let area =  player1.obj.gameBoard.board.length;
-        let player1GameBoard = player1.obj.gameBoard;
+        const area =  player1.obj.gameBoard.board.length;
+        const player1GameBoard = player1.obj.gameBoard;
 
         let overHandler = (e) => displayAvailablePosition(e, area, player1, player1GameBoard);
-        let clickHandler = (e) => handleClickEvent(e, player1, computer);
+        let clickHandler = (e) => placePlayer1Ship(e, player1, computer, player1Section);
 
         player1Section.addEventListener("mouseover", overHandler);
         player1Section.addEventListener("click", clickHandler);
     }
 
     const placeComputerShips = (computer) => {
-        let gameBoard = computer.obj.gameBoard;
-        let area = gameBoard.board.length;
-        let max = gameBoard.board.length - 6; // to avoid overflow
-        let min = 1;
+        const gameBoard = computer.obj.gameBoard;
+        const area = gameBoard.board.length;
+        const max = gameBoard.board.length - 6; // to avoid overflow
+        const min = 1;
 
-        let shipsArr = computer.obj.ships;
+        const shipsArr = computer.obj.ships;
         const maxAttemps = 100;
 
         for (const ship of shipsArr) {
@@ -414,9 +380,9 @@ const home = () => {
             while (ship.isPlaced === false && attemps < maxAttemps) {
                 attemps++;
 
-                let startingPoint = getRandomIndex(max, min);
-                let invalidStartingPointArr = checkStartingColumn(ship.length, area);
-                let isAllShipPositionValid = checkAllShipPositions(gameBoard, startingPoint, ship.length);
+                const startingPoint = getRandomIndex(max, min);
+                const invalidStartingPointArr = checkStartingColumn(ship.length, area);
+                const isAllShipPositionValid = checkAllShipPositions(gameBoard, startingPoint, ship.length);
             
                 if (!invalidStartingPointArr.includes(startingPoint) && isAllShipPositionValid) {
                     gameBoard.placeShip(ship.length, startingPoint);
@@ -433,42 +399,42 @@ const home = () => {
     }   
 
     const initPlayerClass = (name, type, boardSize) => {
-        let gameBoardObj = new GameBoard(boardSize);
-        let ships = initShipArr();
-        let playerObj = new Player(name, type, gameBoardObj, ships);
+        const gameBoardObj = new GameBoard(boardSize);
+        const ships = initShipArr();
+        const playerObj = new Player(name, type, gameBoardObj, ships);
 
         return {
             obj : playerObj
         }
     }
 
-    const handlePlayer1Btn = () => {
+    const handlePlayer1Btn = (createdOpponentChoice) => {
         console.log("Player opponent chosen");
         createdOpponentChoice.section.remove();
     }
-    const handleComputerBtn = () => {
+    const handleComputerBtn = (createdOpponentChoice) => {
         console.log("Computer opponent chosen");
         createdOpponentChoice.section.remove();
 
         const player1Section = domHandler.createPlayer1Section();
         domHandler.createShipSection();
     
-        let player1 = initPlayerClass("Player1", "Player", 10);
-        let computer = initPlayerClass("Computer", "Computer", 10);
-        console.log(player1, computer);
+        const player1 = initPlayerClass("Player1", "Player", 10);
+        const computer = initPlayerClass("Computer", "Computer", 10);
 
         placeComputerShips(computer);
 
         domHandler.createCellEl(player1.obj.gameBoard.board.length, 10, player1Section);
         placePlayerShips(player1Section, player1, computer);
+
+        console.log(player1, computer);
     }
 
     // !! Review tests
     const createdOpponentChoice = domHandler.createOpponentChoiceEl();
-
     const handleGameInit = (createdOpponentChoice) => {
-        createdOpponentChoice.player1Btn.addEventListener("click", handlePlayer1Btn);
-        createdOpponentChoice.computerBtn.addEventListener("click", handleComputerBtn);
+        createdOpponentChoice.player1Btn.addEventListener("click", () => handlePlayer1Btn(createdOpponentChoice));
+        createdOpponentChoice.computerBtn.addEventListener("click", () => handleComputerBtn(createdOpponentChoice));
     };
     handleGameInit(createdOpponentChoice);
 };
