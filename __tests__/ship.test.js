@@ -14,7 +14,7 @@ test("Get number of hits to be one", () => {
 })
 
 test("Get isSunk value to be true", () => {
-    const ship = new Ship("Destroyer", 2);
+    const ship = new Ship("Submarine", 2);
     ship.hit();
     ship.hit();
     ship.sunk()
