@@ -110,7 +110,7 @@ const home = () => {
                 }
             }
         })
-        console.log(invalidStartingPointArr);
+        // console.log(invalidStartingPointArr);
     }
 
     const displayShipPlacedPosition = (e, shipLength, gameBoard) => {
@@ -131,7 +131,6 @@ const home = () => {
             if (indexArray.includes(parseInt(cell.dataset.index))) {
                 // Visual check for cell availability
                 if (cell.style.backgroundColor !== green && cell.style.backgroundColor !== rose) {
-                    console.log("NOT")
                     cell.style.backgroundColor = green;
 
                     isCellAvailable = true;
@@ -198,8 +197,8 @@ const home = () => {
         domHandler.displayHit(randomPosition, isShipHit, player1Section);
         player1GameBoard.attackShip(randomPosition, ship, isShipHit);
 
-        console.log(randomIndexArr.sort());
-        console.log("Player obj: ", player1);
+        // console.log(randomIndexArr.sort());
+        // console.log("Player obj: ", player1);
     }
 
     let playerCellsArr = [];
@@ -224,7 +223,7 @@ const home = () => {
         computerGameBoard.attackShip(cellIndex, ship, isShipHit);
         domHandler.displayHit(cellIndex, isShipHit, opponentSection);
 
-        console.log("Computer obj: ", computer);
+        // console.log("Computer obj: ", computer);
     }
 
     async function attackComputer(computer) {
@@ -310,7 +309,7 @@ const home = () => {
         while (!isPlayerWinner || !isOpponentWinner) {
             isPlayerWinner = computer.obj.reportEndGame();
             isOpponentWinner = player1.obj.reportEndGame();
-            console.log(`Player won: ${isPlayerWinner}, Computer won: ${isOpponentWinner}`);
+            // console.log(`Player won: ${isPlayerWinner}, Computer won: ${isOpponentWinner}`);
 
             if (turnCounter >= 200) break;
 
@@ -392,14 +391,14 @@ const home = () => {
                     gameBoard.placeShip(ship.length, startingPoint);
                     ship.isPlaced = true;
 
-                    console.log(ship.length, startingPoint);
+                    // console.log(ship.length, startingPoint);
                 }
             }
         }
         invalidStartingPointArr = [];
         randomIndexArr = [];
 
-        console.log(gameBoard.board);
+        // console.log(gameBoard.board);
     }   
 
     const initPlayerClass = (name, type, boardSize) => {

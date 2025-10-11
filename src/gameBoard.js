@@ -24,12 +24,12 @@ export default class GameBoard {
             ship.hit();
 
             this.board[position] = "H";
-            console.log("Hitting shot !");
+            // console.log("Hitting shot !");
 
             ship.sunk(); // Depending on condition, either sunk or ignore
         } else {
             this.board[position] = "M";
-            console.log("Missing shot !");
+            // console.log("Missing shot !");
         }
         return this.board;
     }

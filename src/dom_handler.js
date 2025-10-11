@@ -24,8 +24,6 @@ export const createOpponentChoiceEl = () => {
     computerBtn.setAttribute("id", "computer-button");
     btnSection.appendChild(computerBtn);
 
-    console.log("Opponent choice el created");
-
     return {
         section : choiceSection,
         player1Btn : player1Btn,
