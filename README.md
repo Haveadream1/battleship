@@ -8,7 +8,7 @@ Game project that focus on Test Driven development with Jest that also allowed m
 
 ## Live Preview
 
-[Battleship]()
+[Battleship](https://haveadream1.github.io/battleship/)
 
 ## Feature to implement:
 * drag and drop to place ships
