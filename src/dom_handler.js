@@ -102,10 +102,20 @@ export const createCellEl = (area, size, parent) => {
     }
 }
 
+// Clean the background color of each cell not placed
+export const cleanGrid = () => {
+    const cells = document.querySelectorAll(".cell");
+    cells.forEach(cell => {
+        if (cell.style.backgroundColor !== "green") {
+            cell.style.backgroundColor = "white";
+        }
+    })
+}
+
 export const displayHit = (position, isShipHit, parent) => {
     const cells = parent.children;
     for (const cell of cells) {
-        let parsedIndex = parseInt(cell.dataset.index)
+        const parsedIndex = parseInt(cell.dataset.index)
         if (parsedIndex === position) {
             if (!isShipHit && cell.style.backgroundColor !== "red") {
                 cell.style.backgroundColor = "blue";
