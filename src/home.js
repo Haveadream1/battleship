@@ -135,7 +135,7 @@ const home = () => {
 
                     isCellAvailable = true;
                 } else {
-                    console.warn("The boat cannot be placed at this position");
+                    console.log("The boat cannot be placed at this position");
                     isCellAvailable = false;
                     break;
                 }   
